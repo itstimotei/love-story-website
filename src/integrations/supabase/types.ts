@@ -14,7 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      invitations: {
+        Row: {
+          content: Json
+          created_at: string
+          id: string
+          is_template: boolean
+          slug: string
+          template_name: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content?: Json
+          created_at?: string
+          id?: string
+          is_template?: boolean
+          slug: string
+          template_name?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          id?: string
+          is_template?: boolean
+          slug?: string
+          template_name?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      rsvp_responses: {
+        Row: {
+          adults: number
+          attendance: string
+          children: number
+          created_at: string
+          full_name: string
+          guest_names: Json | null
+          id: string
+          invitation_id: string
+          message: string | null
+          phone: string
+        }
+        Insert: {
+          adults?: number
+          attendance: string
+          children?: number
+          created_at?: string
+          full_name: string
+          guest_names?: Json | null
+          id?: string
+          invitation_id: string
+          message?: string | null
+          phone: string
+        }
+        Update: {
+          adults?: number
+          attendance?: string
+          children?: number
+          created_at?: string
+          full_name?: string
+          guest_names?: Json | null
+          id?: string
+          invitation_id?: string
+          message?: string | null
+          phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rsvp_responses_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "invitations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
