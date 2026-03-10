@@ -91,7 +91,7 @@ export const ELEMENT_LIBRARY: { category: string; items: { type: StudioElementTy
       { type: "heading", label: "Heading", icon: "Type", defaultWidth: 300, defaultHeight: 60, defaultContent: { text: "Heading Text" }, defaultStyle: { fontSize: 36, fontWeight: 700, textAlign: "center", color: "#2B2B2B" } },
       { type: "text", label: "Subheading", icon: "Type", defaultWidth: 280, defaultHeight: 40, defaultContent: { text: "Subheading" }, defaultStyle: { fontSize: 20, fontWeight: 500, textAlign: "center", color: "#5A5A5A" } },
       { type: "paragraph", label: "Paragraph", icon: "AlignLeft", defaultWidth: 320, defaultHeight: 80, defaultContent: { text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit." }, defaultStyle: { fontSize: 14, fontWeight: 400, textAlign: "left", color: "#2B2B2B" } },
-      { type: "quote", label: "Quote", icon: "Quote", defaultWidth: 300, defaultHeight: 60, defaultContent: { text: "„O zi specială..."" }, defaultStyle: { fontSize: 18, fontWeight: 400, textAlign: "center", color: "#4F6B5A" } },
+      { type: "quote", label: "Quote", icon: "Quote", defaultWidth: 300, defaultHeight: 60, defaultContent: { text: "O zi speciala..." }, defaultStyle: { fontSize: 18, fontWeight: 400, textAlign: "center", color: "#4F6B5A" } },
       { type: "verse", label: "Script Text", icon: "PenTool", defaultWidth: 250, defaultHeight: 50, defaultContent: { text: "Cu dragoste" }, defaultStyle: { fontSize: 32, fontWeight: 400, textAlign: "center", color: "#4F6B5A" } },
     ],
   },
