@@ -1,4 +1,4 @@
-import { LayoutDashboard, FileText, Palette, LogOut, Menu } from "lucide-react";
+import { LayoutDashboard, FileText, Palette, LogOut, Menu, PenTool } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
@@ -7,6 +7,7 @@ const links = [
   { to: "/admin", icon: LayoutDashboard, label: "Dashboard", end: true },
   { to: "/admin/invitations", icon: FileText, label: "Invitații" },
   { to: "/admin/templates", icon: Palette, label: "Template-uri" },
+  { to: "/admin/studio", icon: PenTool, label: "Studio" },
 ];
 
 const AdminLayout = () => {

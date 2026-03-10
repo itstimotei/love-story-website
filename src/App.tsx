@@ -4,7 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
-import Index from "./pages/Index.tsx";
+import LandingPage from "./pages/LandingPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import AuthPage from "./pages/AuthPage.tsx";
 import PublicInvitation from "./pages/PublicInvitation.tsx";
@@ -12,6 +12,7 @@ import AdminLayout from "./components/admin/AdminLayout.tsx";
 import Dashboard from "./pages/admin/Dashboard.tsx";
 import InvitationsList from "./pages/admin/InvitationsList.tsx";
 import Templates from "./pages/admin/Templates.tsx";
+import TemplateStudio from "./pages/admin/TemplateStudio.tsx";
 import EditorPage from "./pages/admin/EditorPage.tsx";
 import RsvpManagement from "./pages/admin/RsvpManagement.tsx";
 
@@ -32,7 +33,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<LandingPage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/invite/:slug" element={<PublicInvitation />} />
             <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
@@ -42,6 +43,7 @@ const App = () => (
               <Route path="editor/:id" element={<EditorPage />} />
               <Route path="rsvp/:id" element={<RsvpManagement />} />
             </Route>
+            <Route path="/admin/studio" element={<ProtectedRoute><TemplateStudio /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
