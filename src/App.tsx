@@ -44,6 +44,7 @@ const App = () => (
               <Route path="rsvp/:id" element={<RsvpManagement />} />
             </Route>
             <Route path="/admin/studio" element={<ProtectedRoute><TemplateStudio /></ProtectedRoute>} />
+            <Route path="/admin/studio/:id" element={<ProtectedRoute><TemplateStudio /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

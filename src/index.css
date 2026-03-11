@@ -2,55 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&family=Great+Vibes&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&family=Great+Vibes&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @layer base {
   :root {
-    --background: 36 33% 94%;
-    --foreground: 0 0% 17%;
+    --background: 222 47% 8%;
+    --foreground: 210 40% 96%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 17%;
+    --card: 222 44% 12%;
+    --card-foreground: 210 40% 96%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 17%;
+    --popover: 222 44% 12%;
+    --popover-foreground: 210 40% 96%;
 
-    --primary: 147 16% 37%;
-    --primary-foreground: 40 33% 95%;
+    --primary: 213 94% 58%;
+    --primary-foreground: 222 47% 6%;
 
-    --secondary: 33 28% 90%;
-    --secondary-foreground: 0 0% 17%;
+    --secondary: 222 30% 18%;
+    --secondary-foreground: 210 40% 90%;
 
-    --muted: 33 20% 88%;
-    --muted-foreground: 0 0% 35%;
+    --muted: 222 30% 16%;
+    --muted-foreground: 215 20% 55%;
 
-    --accent: 33 20% 84%;
-    --accent-foreground: 0 0% 17%;
+    --accent: 222 30% 20%;
+    --accent-foreground: 210 40% 96%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 33 15% 82%;
-    --input: 33 15% 82%;
-    --ring: 147 16% 37%;
+    --border: 222 20% 20%;
+    --input: 222 20% 20%;
+    --ring: 213 94% 58%;
 
-    --radius: 1.5rem;
+    --radius: 0.75rem;
 
-    /* Wedding custom tokens */
-    --sage: 147 16% 37%;
-    --sage-light: 147 12% 52%;
-    --cream: 36 33% 94%;
-    --cream-dark: 33 28% 90%;
-    --warm-gray: 30 5% 78%;
-    --text-dark: 0 0% 17%;
-    --text-light: 0 0% 35%;
+    /* Custom tokens */
+    --sage: 213 94% 58%;
+    --sage-light: 213 80% 68%;
+    --cream: 222 47% 8%;
+    --cream-dark: 222 44% 12%;
+    --warm-gray: 215 20% 30%;
+    --text-dark: 210 40% 96%;
+    --text-light: 215 20% 55%;
 
     --font-serif: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Inter', system-ui, sans-serif;
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
     --font-script: 'Great Vibes', cursive;
 
-    --shadow-card: 0 4px 40px rgba(0,0,0,0.06);
-    --shadow-subtle: 0 2px 16px rgba(0,0,0,0.04);
+    --shadow-card: 0 4px 40px rgba(0,0,0,0.3);
+    --shadow-subtle: 0 2px 16px rgba(0,0,0,0.2);
+    --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.15);
   }
 }
 
@@ -65,6 +67,22 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
+  }
+
+  /* Custom scrollbar for dark theme */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground));
   }
 }

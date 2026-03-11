@@ -7,7 +7,6 @@ const links = [
   { to: "/admin", icon: LayoutDashboard, label: "Dashboard", end: true },
   { to: "/admin/invitations", icon: FileText, label: "Invitații" },
   { to: "/admin/templates", icon: Palette, label: "Template-uri" },
-  { to: "/admin/studio", icon: PenTool, label: "Studio" },
 ];
 
 const AdminLayout = () => {
@@ -21,24 +20,22 @@ const AdminLayout = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-cream">
-      {/* Mobile overlay */}
+    <div className="min-h-screen flex bg-background">
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-foreground/20 z-30 md:hidden" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 bg-background/60 backdrop-blur-sm z-30 md:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
-      {/* Sidebar */}
       <aside
-        className={`fixed md:static z-40 h-screen w-60 bg-card border-r border-border flex flex-col transition-transform md:translate-x-0 ${
+        className={`fixed md:static z-40 h-screen w-56 bg-card border-r border-border flex flex-col transition-transform md:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="p-5 border-b border-border">
-          <h1 className="font-serif text-lg text-card-foreground tracking-wide">Wedding Builder</h1>
-          <p className="text-xs text-muted-foreground">Admin Panel</p>
+          <h1 className="font-bold text-base text-foreground tracking-wide">Wedding<span className="text-primary">Studio</span></h1>
+          <p className="text-[10px] text-muted-foreground mt-0.5">Admin Panel</p>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 p-3 space-y-0.5">
           {links.map((link) => (
             <NavLink
               key={link.to}
@@ -46,14 +43,14 @@ const AdminLayout = () => {
               end={link.end}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-sans transition-colors ${
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                   isActive
-                    ? "bg-sage/10 text-sage font-medium"
-                    : "text-muted-foreground hover:bg-muted/50"
+                    ? "bg-primary/15 text-primary font-medium"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`
               }
             >
-              <link.icon size={18} />
+              <link.icon size={16} />
               {link.label}
             </NavLink>
           ))}
@@ -62,19 +59,18 @@ const AdminLayout = () => {
         <div className="p-3 border-t border-border">
           <button
             onClick={handleSignOut}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:bg-muted/50 w-full transition-colors"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:bg-accent hover:text-foreground w-full transition-colors"
           >
-            <LogOut size={18} />
+            <LogOut size={16} />
             Deconectare
           </button>
         </div>
       </aside>
 
-      {/* Main area */}
       <div className="flex-1 flex flex-col min-h-screen">
-        <header className="h-14 border-b border-border bg-card flex items-center px-4 md:px-6">
+        <header className="h-12 border-b border-border bg-card/50 backdrop-blur-sm flex items-center px-4 md:px-6">
           <button className="md:hidden mr-3" onClick={() => setSidebarOpen(true)}>
-            <Menu size={20} className="text-muted-foreground" />
+            <Menu size={18} className="text-muted-foreground" />
           </button>
           <div className="flex-1" />
         </header>

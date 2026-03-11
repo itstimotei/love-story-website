@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Palette, Layout, Users, Smartphone, Download, Check } from "lucide-react";
+import { ArrowRight, Sparkles, Palette, Layout, Users, Smartphone, Download, Check, Zap, Layers } from "lucide-react";
 
 const features = [
   { icon: Layout, title: "Editor Drag & Drop", description: "Construiește invitații de la zero cu un studio vizual complet — text, imagini, butoane, forme." },
@@ -26,15 +26,14 @@ const LandingPage = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Nav */}
-      <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-lg border-b border-border/50">
+      <nav className="fixed top-0 w-full z-50 bg-background/70 backdrop-blur-xl border-b border-border/50">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="font-serif text-xl text-foreground tracking-wide">
+          <Link to="/" className="font-bold text-lg text-foreground tracking-wide">
             Wedding<span className="text-primary">Studio</span>
           </Link>
           <div className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground transition-colors">Funcționalități</a>
             <a href="#pricing" className="hover:text-foreground transition-colors">Prețuri</a>
-            <a href="#templates" className="hover:text-foreground transition-colors">Template-uri</a>
           </div>
           <div className="flex items-center gap-3">
             <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:block">
@@ -42,7 +41,7 @@ const LandingPage = () => {
             </Link>
             <Link
               to="/auth"
-              className="px-5 py-2.5 bg-primary text-primary-foreground text-sm font-sans rounded-xl hover:opacity-90 transition-opacity"
+              className="px-5 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-primary/20"
             >
               Începe Gratuit
             </Link>
@@ -51,20 +50,19 @@ const LandingPage = () => {
       </nav>
 
       {/* Hero */}
-      <section className="pt-32 pb-20 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-sans tracking-wide mb-6">
-              <Sparkles size={14} /> Cel mai avansat builder de invitații
+      <section className="pt-32 pb-20 px-6 relative overflow-hidden">
+        {/* Background glow */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-primary/10 rounded-full blur-[150px] pointer-events-none" />
+
+        <div className="max-w-4xl mx-auto text-center relative">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium tracking-wide mb-6">
+              <Zap size={14} /> Cel mai avansat builder de invitații
             </span>
           </motion.div>
 
           <motion.h1
-            className="font-serif text-5xl md:text-7xl text-foreground leading-[1.1] mb-6"
+            className="text-5xl md:text-7xl font-bold text-foreground leading-[1.1] mb-6"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1 }}
@@ -75,7 +73,7 @@ const LandingPage = () => {
           </motion.h1>
 
           <motion.p
-            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 font-sans"
+            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -92,49 +90,47 @@ const LandingPage = () => {
           >
             <Link
               to="/auth"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-primary-foreground font-sans rounded-2xl text-base hover:opacity-90 transition-opacity shadow-lg shadow-primary/20"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-primary-foreground font-medium rounded-2xl text-base hover:opacity-90 transition-opacity shadow-lg shadow-primary/25"
             >
               Creează Invitația <ArrowRight size={18} />
             </Link>
             <Link
               to="/admin/templates"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-border text-foreground font-sans rounded-2xl text-base hover:bg-muted/50 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-border text-foreground rounded-2xl text-base hover:bg-accent transition-colors"
             >
-              Vezi Template-uri
+              <Layers size={18} /> Vezi Template-uri
             </Link>
           </motion.div>
         </div>
 
         {/* Hero visual */}
         <motion.div
-          className="max-w-5xl mx-auto mt-16 rounded-3xl overflow-hidden border border-border shadow-2xl shadow-foreground/5 bg-card"
+          className="max-w-5xl mx-auto mt-16 rounded-2xl overflow-hidden border border-border/50 bg-card"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
+          style={{ boxShadow: "0 25px 80px rgba(59, 130, 246, 0.1)" }}
         >
-          <div className="aspect-[16/9] bg-gradient-to-br from-primary/5 via-background to-accent/30 flex items-center justify-center p-8">
+          <div className="aspect-[16/9] bg-gradient-to-br from-primary/5 via-background to-accent/20 flex items-center justify-center p-8">
             <div className="flex gap-4 w-full max-w-3xl">
-              {/* Mini sidebar */}
-              <div className="w-48 bg-card rounded-2xl border border-border p-3 space-y-2 hidden md:block">
-                {["Text", "Image", "Button", "Shape", "Gallery"].map((el) => (
-                  <div key={el} className="px-3 py-2 bg-muted/50 rounded-lg text-xs text-muted-foreground font-sans">{el}</div>
+              <div className="w-48 bg-card rounded-xl border border-border p-3 space-y-2 hidden md:block">
+                {["Heading", "Image", "Button", "Shape", "Gallery", "RSVP"].map((el) => (
+                  <div key={el} className="px-3 py-2 bg-secondary rounded-lg text-xs text-muted-foreground">{el}</div>
                 ))}
               </div>
-              {/* Mini canvas */}
-              <div className="flex-1 bg-card rounded-2xl border border-border p-6 flex flex-col items-center justify-center gap-3">
-                <div className="w-32 h-32 rounded-full bg-accent/50" />
-                <div className="font-serif text-2xl text-foreground">Denis & Naomi</div>
-                <div className="text-xs text-muted-foreground tracking-[0.3em]">SAVE THE DATE</div>
+              <div className="flex-1 bg-card rounded-xl border border-border p-6 flex flex-col items-center justify-center gap-3">
+                <div className="w-28 h-28 rounded-full bg-primary/10 border-2 border-primary/20" />
+                <div className="text-2xl font-bold text-foreground">Denis & Naomi</div>
+                <div className="text-[10px] text-muted-foreground tracking-[0.3em]">SAVE THE DATE</div>
                 <div className="font-script text-lg text-primary">5 Iulie 2026</div>
               </div>
-              {/* Mini properties */}
-              <div className="w-48 bg-card rounded-2xl border border-border p-3 space-y-3 hidden lg:block">
-                <div className="text-xs font-sans text-muted-foreground">Properties</div>
+              <div className="w-48 bg-card rounded-xl border border-border p-3 space-y-3 hidden lg:block">
+                <div className="text-[10px] font-medium text-muted-foreground tracking-widest uppercase">Properties</div>
                 <div className="space-y-2">
-                  {["Font Size", "Color", "Alignment", "Spacing"].map((prop) => (
+                  {["Font Size", "Color", "Align", "Spacing", "Radius", "Shadow"].map((prop) => (
                     <div key={prop} className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">{prop}</span>
-                      <div className="w-16 h-5 bg-muted/50 rounded" />
+                      <span className="text-[10px] text-muted-foreground">{prop}</span>
+                      <div className="w-14 h-5 bg-secondary rounded" />
                     </div>
                   ))}
                 </div>
@@ -145,16 +141,16 @@ const LandingPage = () => {
       </section>
 
       {/* Features */}
-      <section id="features" className="py-24 px-6 bg-card">
+      <section id="features" className="py-24 px-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="font-serif text-3xl md:text-4xl text-foreground mb-4">Tot ce ai nevoie</h2>
-            <p className="text-muted-foreground font-sans max-w-xl mx-auto">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Tot ce ai nevoie</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">
               Un studio complet pentru invitații digitale — de la design la gestionarea invitaților.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {features.map((feature, i) => (
               <motion.div
                 key={feature.title}
@@ -163,13 +159,13 @@ const LandingPage = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
-                className="p-6 rounded-2xl border border-border bg-background hover:border-primary/30 transition-colors group"
+                className="p-6 rounded-2xl border border-border bg-card hover:border-primary/30 transition-colors group"
               >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <feature.icon size={22} className="text-primary" />
+                <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                  <feature.icon size={20} className="text-primary" />
                 </div>
-                <h3 className="font-serif text-lg text-foreground mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground font-sans leading-relaxed">{feature.description}</p>
+                <h3 className="font-semibold text-foreground mb-2">{feature.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
               </motion.div>
             ))}
           </div>
@@ -180,11 +176,11 @@ const LandingPage = () => {
       <section id="pricing" className="py-24 px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="font-serif text-3xl md:text-4xl text-foreground mb-4">Prețuri simple</h2>
-            <p className="text-muted-foreground font-sans">Fără costuri ascunse. Începe gratuit.</p>
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Prețuri simple</h2>
+            <p className="text-muted-foreground">Fără costuri ascunse. Începe gratuit.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {pricingPlans.map((plan, i) => (
               <motion.div
                 key={plan.name}
@@ -195,29 +191,29 @@ const LandingPage = () => {
                 viewport={{ once: true }}
                 className={`p-8 rounded-2xl border ${
                   plan.highlighted
-                    ? "border-primary bg-primary/5 shadow-lg shadow-primary/10 scale-105"
+                    ? "border-primary bg-primary/5 shadow-xl shadow-primary/10 scale-[1.03]"
                     : "border-border bg-card"
                 }`}
               >
-                <h3 className="font-serif text-xl text-foreground mb-1">{plan.name}</h3>
+                <h3 className="font-bold text-xl text-foreground mb-1">{plan.name}</h3>
                 <div className="flex items-baseline gap-1 mb-1">
-                  <span className="text-4xl font-serif text-foreground">{plan.price}</span>
-                  <span className="text-sm text-muted-foreground font-sans">RON</span>
+                  <span className="text-4xl font-bold text-foreground">{plan.price}</span>
+                  <span className="text-sm text-muted-foreground">RON</span>
                 </div>
-                <p className="text-xs text-muted-foreground font-sans mb-6">{plan.period}</p>
+                <p className="text-xs text-muted-foreground mb-6">{plan.period}</p>
                 <ul className="space-y-3 mb-8">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm text-foreground font-sans">
+                    <li key={f} className="flex items-center gap-2 text-sm text-foreground">
                       <Check size={16} className="text-primary shrink-0" /> {f}
                     </li>
                   ))}
                 </ul>
                 <Link
                   to="/auth"
-                  className={`block text-center py-3 rounded-xl text-sm font-sans transition-opacity ${
+                  className={`block text-center py-3 rounded-xl text-sm font-medium transition-all ${
                     plan.highlighted
-                      ? "bg-primary text-primary-foreground hover:opacity-90"
-                      : "bg-muted text-foreground hover:bg-muted/80"
+                      ? "bg-primary text-primary-foreground hover:opacity-90 shadow-lg shadow-primary/20"
+                      : "bg-secondary text-foreground hover:bg-accent"
                   }`}
                 >
                   {plan.highlighted ? "Alege Pro" : "Începe"}
@@ -229,15 +225,16 @@ const LandingPage = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-24 px-6 bg-primary/5">
-        <div className="max-w-3xl mx-auto text-center">
-          <h2 className="font-serif text-3xl md:text-4xl text-foreground mb-4">Gata să creezi invitația perfectă?</h2>
-          <p className="text-muted-foreground font-sans mb-8 max-w-xl mx-auto">
+      <section className="py-24 px-6">
+        <div className="max-w-3xl mx-auto text-center bg-card border border-border rounded-3xl p-12 relative overflow-hidden">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[200px] bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 relative">Gata să creezi invitația perfectă?</h2>
+          <p className="text-muted-foreground mb-8 max-w-xl mx-auto relative">
             Alătură-te sutelor de cupluri care au ales să impresioneze cu o invitație digitală unică.
           </p>
           <Link
             to="/auth"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-primary-foreground font-sans rounded-2xl text-base hover:opacity-90 transition-opacity shadow-lg shadow-primary/20"
+            className="relative inline-flex items-center gap-2 px-8 py-4 bg-primary text-primary-foreground font-medium rounded-2xl text-base hover:opacity-90 transition-opacity shadow-lg shadow-primary/25"
           >
             Începe Gratuit <ArrowRight size={18} />
           </Link>
@@ -245,10 +242,10 @@ const LandingPage = () => {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 px-6 border-t border-border">
+      <footer className="py-10 px-6 border-t border-border">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="font-serif text-foreground">Wedding<span className="text-primary">Studio</span></p>
-          <p className="text-xs text-muted-foreground font-sans">© 2026 WeddingStudio. Toate drepturile rezervate.</p>
+          <p className="font-bold text-foreground">Wedding<span className="text-primary">Studio</span></p>
+          <p className="text-xs text-muted-foreground">© 2026 WeddingStudio. Toate drepturile rezervate.</p>
         </div>
       </footer>
     </div>
