@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save, Smartphone, Monitor, ZoomIn, ZoomOut, Layers, Settings2, Paintbrush } from "lucide-react";
 import { toast } from "sonner";
@@ -34,7 +34,6 @@ const TemplateStudio = () => {
   const [leftTab, setLeftTab] = useState<"elements" | "layers">("elements");
   const canvasRef = useRef<HTMLDivElement>(null);
 
-  // Load existing template for editing
   useEffect(() => {
     if (!editId) return;
     const load = async () => {
@@ -61,7 +60,15 @@ const TemplateStudio = () => {
   const activeScreen = template.screens.find((s) => s.id === activeScreenId) || template.screens[0];
   const selectedElement = activeScreen?.elements.find((e) => e.id === selectedElementId) || null;
   const canvasWidth = previewMode === "mobile" ? 400 : 1024;
-  const canvasHeight = activeScreen?.height || 700;
+
+  // Auto-calculate canvas height based on elements
+  const canvasHeight = useMemo(() => {
+    if (!activeScreen) return 700;
+    const minHeight = activeScreen.height || 700;
+    if (activeScreen.elements.length === 0) return minHeight;
+    const maxBottom = Math.max(...activeScreen.elements.map(el => el.y + el.height));
+    return Math.max(minHeight, maxBottom + 100); // 100px padding at bottom
+  }, [activeScreen]);
 
   const updateScreen = useCallback((screenId: string, updater: (screen: StudioScreen) => StudioScreen) => {
     setTemplate((prev) => ({
@@ -80,11 +87,17 @@ const TemplateStudio = () => {
   const addElement = useCallback((type: StudioElementType) => {
     const lib = ELEMENT_LIBRARY.flatMap((c) => c.items).find((i) => i.type === type);
     if (!lib) return;
+
+    // Find the lowest point of existing elements to stack new ones below
+    const lowestY = activeScreen.elements.length > 0
+      ? Math.max(...activeScreen.elements.map(el => el.y + el.height))
+      : 0;
+
     const newEl: StudioElement = {
       id: crypto.randomUUID(),
       type,
       x: Math.round((canvasWidth - lib.defaultWidth) / 2),
-      y: 100 + activeScreen.elements.length * 20,
+      y: lowestY + 20,
       width: lib.defaultWidth,
       height: lib.defaultHeight,
       content: { ...lib.defaultContent },
@@ -95,6 +108,11 @@ const TemplateStudio = () => {
     };
     updateScreen(activeScreenId, (screen) => ({ ...screen, elements: [...screen.elements, newEl] }));
     setSelectedElementId(newEl.id);
+
+    // Auto-scroll canvas to new element
+    setTimeout(() => {
+      canvasRef.current?.scrollTo({ top: canvasRef.current.scrollHeight, behavior: "smooth" });
+    }, 50);
   }, [activeScreenId, activeScreen, canvasWidth, updateScreen]);
 
   const deleteElement = useCallback((elementId: string) => {
@@ -279,16 +297,16 @@ const TemplateStudio = () => {
         {/* Canvas area */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <div
-            className="flex-1 overflow-auto flex items-start justify-center p-8"
+            ref={canvasRef}
+            className="flex-1 overflow-auto flex justify-center p-8"
             style={{ background: "radial-gradient(circle at 50% 30%, hsl(222 44% 14%), hsl(222 47% 6%))" }}
             onClick={() => setSelectedElementId(null)}
           >
             <div
-              ref={canvasRef}
-              className="relative border border-border/50 rounded-2xl shadow-2xl overflow-hidden"
+              className="relative border border-border/50 rounded-2xl shadow-2xl shrink-0"
               style={{
                 width: canvasWidth,
-                height: canvasHeight,
+                minHeight: canvasHeight,
                 transform: `scale(${zoom})`,
                 transformOrigin: "top center",
                 backgroundColor: activeScreen.backgroundColor,
@@ -334,7 +352,6 @@ const TemplateStudio = () => {
             element={selectedElement}
             onUpdate={(updates) => selectedElementId && updateElement(selectedElementId, updates)}
           />
-          {/* Screen settings */}
           <div className="mt-6 pt-4 border-t border-border space-y-3">
             <h3 className="text-[10px] font-medium text-muted-foreground tracking-widest uppercase flex items-center gap-1.5">
               <Settings2 size={11} /> SCREEN
@@ -364,7 +381,7 @@ const TemplateStudio = () => {
               </div>
             </div>
             <div>
-              <label className="text-[10px] text-muted-foreground mb-1 block">Înălțime</label>
+              <label className="text-[10px] text-muted-foreground mb-1 block">Înălțime min.</label>
               <input
                 type="number"
                 value={activeScreen.height}

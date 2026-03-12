@@ -74,7 +74,15 @@ const RsvpManagement = () => {
         <ArrowLeft size={14} /> Înapoi
       </Link>
 
-      <h2 className="font-serif text-2xl text-card-foreground mb-4">Răspunsuri RSVP</h2>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="font-display text-2xl font-bold text-foreground">Răspunsuri RSVP</h2>
+        <Link
+          to={`/admin/rsvp-config/${id}`}
+          className="flex items-center gap-2 px-4 py-2 border border-border rounded-xl text-sm text-muted-foreground hover:bg-accent transition-colors"
+        >
+          <Settings size={14} /> Configurare Google Sheets
+        </Link>
+      </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
