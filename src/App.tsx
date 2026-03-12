@@ -15,12 +15,13 @@ import Templates from "./pages/admin/Templates.tsx";
 import TemplateStudio from "./pages/admin/TemplateStudio.tsx";
 import EditorPage from "./pages/admin/EditorPage.tsx";
 import RsvpManagement from "./pages/admin/RsvpManagement.tsx";
+import RsvpConfig from "./pages/admin/RsvpConfig.tsx";
 
 const queryClient = new QueryClient();
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center bg-cream"><p className="text-muted-foreground text-sm">Se încarcă...</p></div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center bg-background"><p className="text-muted-foreground text-sm">Se încarcă...</p></div>;
   if (!user) return <Navigate to="/auth" replace />;
   return <>{children}</>;
 };
@@ -42,6 +43,7 @@ const App = () => (
               <Route path="templates" element={<Templates />} />
               <Route path="editor/:id" element={<EditorPage />} />
               <Route path="rsvp/:id" element={<RsvpManagement />} />
+              <Route path="rsvp-config/:id" element={<RsvpConfig />} />
             </Route>
             <Route path="/admin/studio" element={<ProtectedRoute><TemplateStudio /></ProtectedRoute>} />
             <Route path="/admin/studio/:id" element={<ProtectedRoute><TemplateStudio /></ProtectedRoute>} />
