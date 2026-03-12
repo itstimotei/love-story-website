@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Download, Search, ArrowLeft } from "lucide-react";
+import { Download, Search, ArrowLeft, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface RsvpEntry {
