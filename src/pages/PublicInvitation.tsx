@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { InvitationContent, DEFAULT_INVITATION_CONTENT } from "@/types/invitation";
+import { StudioTemplate } from "@/types/studio";
+import StudioRenderer from "@/components/studio/StudioRenderer";
 import { motion } from "framer-motion";
 import { Wine, Church, UtensilsCrossed, Cake, PartyPopper, MapPin, Clock, Navigation } from "lucide-react";
 import { toast } from "sonner";
