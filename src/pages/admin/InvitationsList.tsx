@@ -26,7 +26,7 @@ const InvitationsList = () => {
     if (!user) return;
     const { data } = await supabase
       .from("invitations")
-      .select("id, title, slug, created_at, is_template")
+      .select("id, title, slug, created_at, is_template, content")
       .eq("user_id", user.id)
       .eq("is_template", false)
       .order("created_at", { ascending: false });
