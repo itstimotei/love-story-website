@@ -64,13 +64,26 @@ const PublicInvitation = () => {
     );
   }
 
-  if (!content) {
+  if (!content && !studioContent) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-cream">
         <p className="text-muted-foreground text-sm">Se încarcă...</p>
       </div>
     );
   }
+
+  // Render Studio template format
+  if (studioContent) {
+    return (
+      <div className="min-h-screen" style={{ backgroundColor: studioContent.globalStyles.backgroundColor }}>
+        <div className="flex justify-center">
+          <StudioRenderer template={studioContent} invitationId={invitationId} />
+        </div>
+      </div>
+    );
+  }
+
+  if (!content) return null;
 
   const sections = [...content.sections].filter((s) => s.enabled).sort((a, b) => a.order - b.order);
   const theme = content.theme;
