@@ -28,6 +28,7 @@ const Reveal = ({ children, delay = 0, className = "" }: { children: React.React
 const PublicInvitation = () => {
   const { slug } = useParams<{ slug: string }>();
   const [content, setContent] = useState<InvitationContent | null>(null);
+  const [studioContent, setStudioContent] = useState<StudioTemplate | null>(null);
   const [invitationId, setInvitationId] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
 
@@ -41,7 +42,13 @@ const PublicInvitation = () => {
         .single();
       if (data) {
         setInvitationId(data.id);
-        setContent(data.content as unknown as InvitationContent);
+        const raw = data.content as any;
+        // Detect format: StudioTemplate has screens[], InvitationContent has sections[]
+        if (raw && raw.screens && Array.isArray(raw.screens)) {
+          setStudioContent(raw as unknown as StudioTemplate);
+        } else {
+          setContent(raw as unknown as InvitationContent);
+        }
       } else {
         setNotFound(true);
       }
