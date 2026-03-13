@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { InvitationContent, DEFAULT_INVITATION_CONTENT } from "@/types/invitation";
+import { StudioTemplate } from "@/types/studio";
+import StudioRenderer from "@/components/studio/StudioRenderer";
 import { motion } from "framer-motion";
 import { Wine, Church, UtensilsCrossed, Cake, PartyPopper, MapPin, Clock, Navigation } from "lucide-react";
 import { toast } from "sonner";
@@ -26,6 +28,7 @@ const Reveal = ({ children, delay = 0, className = "" }: { children: React.React
 const PublicInvitation = () => {
   const { slug } = useParams<{ slug: string }>();
   const [content, setContent] = useState<InvitationContent | null>(null);
+  const [studioContent, setStudioContent] = useState<StudioTemplate | null>(null);
   const [invitationId, setInvitationId] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
 
@@ -39,7 +42,13 @@ const PublicInvitation = () => {
         .single();
       if (data) {
         setInvitationId(data.id);
-        setContent(data.content as unknown as InvitationContent);
+        const raw = data.content as any;
+        // Detect format: StudioTemplate has screens[], InvitationContent has sections[]
+        if (raw && raw.screens && Array.isArray(raw.screens)) {
+          setStudioContent(raw as unknown as StudioTemplate);
+        } else {
+          setContent(raw as unknown as InvitationContent);
+        }
       } else {
         setNotFound(true);
       }
@@ -55,13 +64,26 @@ const PublicInvitation = () => {
     );
   }
 
-  if (!content) {
+  if (!content && !studioContent) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-cream">
         <p className="text-muted-foreground text-sm">Se încarcă...</p>
       </div>
     );
   }
+
+  // Render Studio template format
+  if (studioContent) {
+    return (
+      <div className="min-h-screen" style={{ backgroundColor: studioContent.globalStyles.backgroundColor }}>
+        <div className="flex justify-center">
+          <StudioRenderer template={studioContent} invitationId={invitationId} />
+        </div>
+      </div>
+    );
+  }
+
+  if (!content) return null;
 
   const sections = [...content.sections].filter((s) => s.enabled).sort((a, b) => a.order - b.order);
   const theme = content.theme;

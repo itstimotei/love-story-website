@@ -13,6 +13,7 @@ interface Invitation {
   slug: string;
   created_at: string;
   is_template: boolean;
+  content: any;
 }
 
 const InvitationsList = () => {
@@ -25,7 +26,7 @@ const InvitationsList = () => {
     if (!user) return;
     const { data } = await supabase
       .from("invitations")
-      .select("id, title, slug, created_at, is_template")
+      .select("id, title, slug, created_at, is_template, content")
       .eq("user_id", user.id)
       .eq("is_template", false)
       .order("created_at", { ascending: false });
@@ -106,7 +107,7 @@ const InvitationsList = () => {
                   <Users size={16} />
                 </Link>
                 <Link
-                  to={`/admin/editor/${inv.id}`}
+                  to={inv.content?.screens ? `/admin/studio/${inv.id}` : `/admin/editor/${inv.id}`}
                   className="p-2 rounded-lg hover:bg-muted/50 text-muted-foreground"
                   title="Editează"
                 >

@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save, Smartphone, Monitor, ZoomIn, ZoomOut, Layers, Settings2, Paintbrush } from "lucide-react";
+import { ArrowLeft, Save, Smartphone, Monitor, ZoomIn, ZoomOut, Layers, Settings2, Paintbrush, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -171,21 +171,21 @@ const TemplateStudio = () => {
         })
         .eq("id", editId);
       if (error) { toast.error("Eroare: " + error.message); }
-      else { toast.success("Template actualizat!"); }
+      else { toast.success("Salvat cu succes!"); }
     } else {
       const slug = `template-${Date.now()}`;
-      const { error } = await supabase.from("invitations").insert({
+      const { data, error } = await supabase.from("invitations").insert({
         title: template.name,
         slug,
         user_id: user.id,
         is_template: true,
         template_name: template.name,
         content: template as unknown as Json,
-      });
+      }).select("id").single();
       if (error) { toast.error("Eroare: " + error.message); }
       else {
         toast.success("Template salvat!");
-        navigate("/admin/templates");
+        navigate(`/admin/studio/${data.id}`);
       }
     }
     setSaving(false);
