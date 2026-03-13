@@ -107,7 +107,7 @@ const InvitationsList = () => {
                   <Users size={16} />
                 </Link>
                 <Link
-                  to={`/admin/editor/${inv.id}`}
+                  to={inv.content?.screens ? `/admin/studio/${inv.id}` : `/admin/editor/${inv.id}`}
                   className="p-2 rounded-lg hover:bg-muted/50 text-muted-foreground"
                   title="Editează"
                 >
