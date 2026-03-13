@@ -13,6 +13,7 @@ interface Invitation {
   slug: string;
   created_at: string;
   is_template: boolean;
+  content: any;
 }
 
 const InvitationsList = () => {
