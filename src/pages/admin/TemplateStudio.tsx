@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save, Smartphone, Monitor, ZoomIn, ZoomOut, Layers, Settings2, Paintbrush } from "lucide-react";
+import { ArrowLeft, Save, Smartphone, Monitor, ZoomIn, ZoomOut, Layers, Settings2, Paintbrush, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
