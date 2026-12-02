@@ -35,7 +35,9 @@ const Hero = () => {
 
       <ScrollReveal delay={0.3}>
         <h1 className="font-serif text-4xl md:text-5xl font-light tracking-wide text-card-foreground mb-4">
-          {groomName} <span className="font-script text-3xl md:text-4xl text-sage">&</span> {brideName}
+          {groomName}{" "}
+          <span className="font-script text-3xl md:text-4xl text-sage">&</span>{" "}
+          {brideName}
         </h1>
       </ScrollReveal>
 
