@@ -95,7 +95,8 @@ const InvitationsList = () => {
               <div className="flex-1 min-w-0">
                 <h3 className="font-serif text-lg text-card-foreground truncate">{inv.title}</h3>
                 <p className="text-xs text-muted-foreground font-sans">
-                  /{inv.slug} · {new Date(inv.created_at).toLocaleDateString("ro-RO")}
+                  /{inv.slug} ·{" "}
+                  {new Date(inv.created_at).toLocaleDateString("ro-RO")}
                 </p>
               </div>
               <div className="flex items-center gap-2">
