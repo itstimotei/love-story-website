@@ -4,17 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Download, Search, ArrowLeft, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 
-interface RsvpEntry {
-  id: string;
-  full_name: string;
-  attendance: string;
-  adults: number;
-  children: number;
-  guest_names: any;
-  phone: string;
-  message: string | null;
-  created_at: string;
-}
+import type { Tables } from "@/integrations/supabase/types";
+import { serializeCsv } from "@/lib/csv";
+
+type RsvpEntry = Tables<"rsvp_responses">;
 
 const RsvpManagement = () => {
   const { id } = useParams<{ id: string }>();
@@ -22,19 +15,25 @@ const RsvpManagement = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "yes" | "no">("all");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     if (!id) return;
-    const load = async () => {
-      const { data } = await supabase
-        .from("rsvp_responses")
-        .select("*")
-        .eq("invitation_id", id)
-        .order("created_at", { ascending: false });
-      setResponses((data as RsvpEntry[]) || []);
-      setLoading(false);
-    };
-    load();
+    let active = true;
+    setLoading(true);
+    setLoadError(false);
+    setResponses([]);
+    void supabase.from("rsvp_responses")
+      .select("*")
+      .eq("invitation_id", id)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        setResponses(data ?? []);
+        setLoadError(!!error);
+        setLoading(false);
+      });
+    return () => { active = false; };
   }, [id]);
 
   const filtered = responses.filter((r) => {
@@ -55,8 +54,8 @@ const RsvpManagement = () => {
       r.message || "",
       new Date(r.created_at).toLocaleDateString("ro-RO"),
     ]);
-    const csv = [headers.join(","), ...rows.map((r) => r.map((c) => `"${c}"`).join(","))].join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
+    const csv = serializeCsv([headers, ...rows]);
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -75,7 +74,7 @@ const RsvpManagement = () => {
         <ArrowLeft size={14} /> Înapoi
       </Link>
 
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="font-display text-2xl font-bold text-foreground">Răspunsuri RSVP</h2>
         <Link
           to={`/admin/rsvp-config/${id}`}
@@ -111,6 +110,7 @@ const RsvpManagement = () => {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
+            aria-label="Caută după nume"
             placeholder="Caută după nume..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -122,6 +122,7 @@ const RsvpManagement = () => {
             <button
               key={f}
               onClick={() => setFilter(f)}
+              aria-pressed={filter === f}
               className={`px-4 py-2.5 rounded-lg text-sm font-sans border transition-colors ${
                 filter === f ? "bg-sage text-primary-foreground border-sage" : "border-border text-muted-foreground hover:bg-muted/50"
               }`}
@@ -131,6 +132,7 @@ const RsvpManagement = () => {
           ))}
           <button
             onClick={exportCSV}
+            disabled={loading || loadError || filtered.length === 0}
             className="flex items-center gap-2 px-4 py-2.5 border border-border rounded-lg text-sm text-muted-foreground hover:bg-muted/50"
           >
             <Download size={14} /> CSV
@@ -141,6 +143,8 @@ const RsvpManagement = () => {
       {/* Table */}
       {loading ? (
         <p className="text-sm text-muted-foreground">Se încarcă...</p>
+      ) : loadError ? (
+        <p role="alert" className="text-sm text-destructive">Răspunsurile nu au putut fi încărcate.</p>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 bg-card rounded-xl border border-border">
           <p className="text-muted-foreground text-sm">Niciun răspuns găsit.</p>
