@@ -1,0 +1,19 @@
+name: Bug report
+description: Report a reproducible WeddingStudio problem
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Report security issues through GitHub's Security tab. Use synthetic data in public reports.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened and how can we reproduce it?
+      description: Include the page, expected behavior, and observed behavior.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the commit, browser, device, and viewport if relevant.

@@ -1,0 +1,14 @@
+name: Feature request
+description: Propose a change to WeddingStudio
+title: "[Feature] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to accomplish?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What change would help?
