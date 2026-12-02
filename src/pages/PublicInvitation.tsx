@@ -113,7 +113,7 @@ const PublicInvitation = () => {
       <div className="fixed inset-0 z-0" style={{ backgroundColor: `${theme.backgroundColor}cc` }} />
 
       <div className="relative z-10 flex justify-center px-3 py-6 md:py-12">
-        <div className="w-full overflow-hidden" style={{ maxWidth: 480, background: theme.cardColor, borderRadius: 28, boxShadow: "0 4px 40px rgba(0,0,0,0.06)" }}>
+        <div className="w-full overflow-hidden" style={{ ...themeFonts, maxWidth: 480, background: theme.cardColor, borderRadius: 28, boxShadow: "0 4px 40px rgba(0,0,0,0.06)" }}>
           {sections.map((section, idx) => (
             <div key={section.id}>
               {idx > 0 && <div className="w-16 h-px mx-auto" style={{ backgroundColor: theme.accentColor }} />}
