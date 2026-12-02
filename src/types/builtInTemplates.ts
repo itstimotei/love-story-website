@@ -5,7 +5,8 @@ const uid = () => crypto.randomUUID();
 export const BUILT_IN_STUDIO_TEMPLATES: { name: string; description: string; preview: { bg: string; accent: string; style: string }; template: StudioTemplate }[] = [
   {
     name: "Midnight Elegance",
-    description: "Dark blue cu auriu, tipografie serif elegantă și countdown live.",
+    description:
+      "Dark blue cu auriu, tipografie serif elegantă și countdown live.",
     preview: { bg: "#0F172A", accent: "#D4AF37", style: "Elegant · Dark" },
     template: {
       name: "Midnight Elegance",
