@@ -31,7 +31,9 @@ const ThemeEditor = ({ theme, onChange }: ThemeEditorProps) => {
       <ColorField label="Accent" value={theme.accentColor} onChange={(v) => update("accentColor", v)} />
 
       <div className="pt-2 border-t border-border">
-        <h3 className="text-xs font-sans text-muted-foreground tracking-wide uppercase mb-3">Fonturi</h3>
+        <h3 className="text-xs font-sans text-muted-foreground tracking-wide uppercase mb-3">
+          Fonturi
+        </h3>
         {(["fontSerif", "fontSans", "fontScript"] as const).map((key) => (
           <div key={key} className="mb-3">
             <label className="block text-xs text-muted-foreground mb-1">
