@@ -12,28 +12,28 @@ const AuthPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
-
-    if (isLogin) {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        toast.error(error.message);
+    try {
+      if (isLogin) {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) throw error;
+        navigate("/admin", { replace: true });
       } else {
-        navigate("/admin");
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+        if (error) throw error;
+        if (data.session) navigate("/admin", { replace: true });
+        else toast.success("Verifică email-ul pentru confirmare.");
       }
-    } else {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) {
-        toast.error(error.message);
-      } else {
-        toast.success("Cont creat! Verifică email-ul pentru confirmare.");
-      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Autentificarea nu a reușit.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-cream px-4">
+    <main className="min-h-dvh flex items-center justify-center bg-cream px-4">
       <div className="w-full max-w-sm bg-card rounded-xl p-8 shadow-sm">
         <h1 className="font-serif text-2xl text-center text-card-foreground mb-1">
           Wedding Builder
@@ -43,7 +43,10 @@ const AuthPage = () => {
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <label htmlFor="auth-email" className="sr-only">Email</label>
           <input
+            id="auth-email"
+            autoComplete="email"
             type="email"
             placeholder="Email"
             value={email}
@@ -51,7 +54,10 @@ const AuthPage = () => {
             required
             className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm font-sans focus:outline-none focus:ring-1 focus:ring-sage"
           />
+          <label htmlFor="auth-password" className="sr-only">Parolă</label>
           <input
+            id="auth-password"
+            autoComplete={isLogin ? "current-password" : "new-password"}
             type="password"
             placeholder="Parolă"
             value={password}
@@ -70,6 +76,8 @@ const AuthPage = () => {
         </form>
 
         <button
+          type="button"
+          disabled={loading}
           onClick={() => setIsLogin(!isLogin)}
           className="w-full text-center text-sm text-muted-foreground mt-4 hover:text-card-foreground transition-colors"
         >
@@ -78,7 +86,7 @@ const AuthPage = () => {
             : "Ai deja cont? Conectează-te"}
         </button>
       </div>
-    </div>
+    </main>
   );
 };
 

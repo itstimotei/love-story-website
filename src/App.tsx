@@ -1,25 +1,26 @@
+import { lazy, Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { Toaster } from "sonner";
+import { AuthProvider } from "@/hooks/AuthProvider";
+import { useAuth } from "@/hooks/useAuth";
 import LandingPage from "./pages/LandingPage.tsx";
-import NotFound from "./pages/NotFound.tsx";
-import AuthPage from "./pages/AuthPage.tsx";
-import PublicInvitation from "./pages/PublicInvitation.tsx";
-import AdminLayout from "./components/admin/AdminLayout.tsx";
-import Dashboard from "./pages/admin/Dashboard.tsx";
-import InvitationsList from "./pages/admin/InvitationsList.tsx";
-import Templates from "./pages/admin/Templates.tsx";
-import TemplateStudio from "./pages/admin/TemplateStudio.tsx";
-import EditorPage from "./pages/admin/EditorPage.tsx";
-import RsvpManagement from "./pages/admin/RsvpManagement.tsx";
-import RsvpConfig from "./pages/admin/RsvpConfig.tsx";
+
+const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const AuthPage = lazy(() => import("./pages/AuthPage.tsx"));
+const PublicInvitation = lazy(() => import("./pages/PublicInvitation.tsx"));
+const AdminLayout = lazy(() => import("./components/admin/AdminLayout.tsx"));
+const Dashboard = lazy(() => import("./pages/admin/Dashboard.tsx"));
+const InvitationsList = lazy(() => import("./pages/admin/InvitationsList.tsx"));
+const Templates = lazy(() => import("./pages/admin/Templates.tsx"));
+const TemplateStudio = lazy(() => import("./pages/admin/TemplateStudio.tsx"));
+const EditorPage = lazy(() => import("./pages/admin/EditorPage.tsx"));
+const RsvpManagement = lazy(() => import("./pages/admin/RsvpManagement.tsx"));
+const RsvpConfig = lazy(() => import("./pages/admin/RsvpConfig.tsx"));
 
 const queryClient = new QueryClient();
 
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const { user, loading } = useAuth();
   if (loading) return <div className="min-h-screen flex items-center justify-center bg-background"><p className="text-muted-foreground text-sm">Se încarcă...</p></div>;
   if (!user) return <Navigate to="/auth" replace />;
@@ -29,9 +30,8 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
+      <Toaster theme="dark" />
+      <Suspense fallback={<p role="status" className="p-4 text-sm text-muted-foreground">Se încarcă…</p>}>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
@@ -50,7 +50,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
-      </TooltipProvider>
+      </Suspense>
     </AuthProvider>
   </QueryClientProvider>
 );
