@@ -142,16 +142,16 @@ export const DEFAULT_SECTIONS: InvitationSection[] = [
     content: {
       title: "LOCAȚIE",
       church: {
-        name: "Biserica Sf. Nicolae",
-        address: "Strada Principală nr. 12, București",
+        name: "Locul ceremoniei",
+        address: "Adresa ceremoniei",
         time: "13:00",
         photo: "/placeholder.svg",
         mapsLink: "https://maps.google.com",
         wazeLink: "https://waze.com",
       },
       restaurant: {
-        name: "Restaurant La Noi",
-        address: "Bulevardul Unirii nr. 45, București",
+        name: "Locul recepției",
+        address: "Adresa recepției",
         time: "15:00",
         photo: "/placeholder.svg",
         mapsLink: "https://maps.google.com",
@@ -167,7 +167,7 @@ export const DEFAULT_SECTIONS: InvitationSection[] = [
     order: 6,
     content: {
       title: "CONFIRMARE PREZENȚĂ",
-      deadline: "20 Iunie 2026",
+      deadline: "20 Mai 2030",
       description: "Vă rugăm confirmați prezența până la",
     },
     style: {},
@@ -186,10 +186,10 @@ export const DEFAULT_SECTIONS: InvitationSection[] = [
 ];
 
 export const DEFAULT_INVITATION_CONTENT: InvitationContent = {
-  groomName: "DENIS",
-  brideName: "NAOMI",
-  weddingDate: "05/07/2026",
-  weddingDateDisplay: "5 Iulie 2026",
+  groomName: "PARTENER 1",
+  brideName: "PARTENER 2",
+  weddingDate: "01/06/2030",
+  weddingDateDisplay: "1 Iunie 2030",
   sections: DEFAULT_SECTIONS,
   theme: DEFAULT_THEME,
 };
