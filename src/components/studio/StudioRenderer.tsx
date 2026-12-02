@@ -25,7 +25,7 @@ const StudioRenderer = ({ template, invitationId }: Props) => {
 const ScreenRenderer = ({ screen, template, invitationId }: { screen: StudioScreen; template: StudioTemplate; invitationId: string | null }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
-  const width = Math.max(1, screen.width || 400);
+  const width = Math.max(screen.width || 400, ...screen.elements.filter(({ visible }) => visible).map(({ x, width }) => x + width));
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;

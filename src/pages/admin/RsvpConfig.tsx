@@ -281,13 +281,14 @@ const RsvpConfig = () => {
             După deploy, copiază <strong>Web App URL</strong> (cel care se termină cu <code className="text-primary">/exec</code>) și lipește-l aici:
           </p>
           <input
+            aria-label="URL Google Apps Script"
             type="url"
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
             placeholder="https://script.google.com/macros/s/.../exec"
             className="w-full px-4 py-3 rounded-xl border border-border bg-secondary text-foreground text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
           />
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <button
               onClick={saveWebhookUrl}
               disabled={saving || !webhookUrl.trim()}
@@ -326,7 +327,7 @@ const RsvpConfig = () => {
 
       <h2 className="font-display text-2xl font-bold text-foreground mb-2">Configurare RSVP → Google Sheets</h2>
       <p className="text-sm text-muted-foreground mb-8">
-        Urmează acești pași pentru a conecta formularul RSVP la un Google Spreadsheet.
+        Configurează și testează un endpoint Google Apps Script. Răspunsurile invitaților sunt salvate în WeddingStudio.
       </p>
 
       <div className="space-y-4 max-w-3xl">

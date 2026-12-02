@@ -8,7 +8,7 @@ import StudioRenderer from "@/components/studio/StudioRenderer";
 import { motion } from "framer-motion";
 import { Wine, Church, UtensilsCrossed, Cake, PartyPopper, MapPin, Clock, Navigation } from "lucide-react";
 import { toast } from "sonner";
-import type { FormEvent } from "react";
+import type { CSSProperties, FormEvent } from "react";
 
 const iconMap: Record<string, typeof Wine> = {
   wine: Wine, church: Church, restaurant: UtensilsCrossed, cake: Cake, party: PartyPopper,
@@ -101,6 +101,11 @@ const PublicInvitation = () => {
 
   const sections = [...content.sections].filter((s) => s.enabled).sort((a, b) => a.order - b.order);
   const theme = content.theme;
+  const themeFonts = {
+    "--invitation-font-serif": JSON.stringify(theme.fontSerif || "Cormorant Garamond"),
+    "--invitation-font-sans": JSON.stringify(theme.fontSans || "Inter"),
+    "--invitation-font-script": JSON.stringify(theme.fontScript || "Great Vibes"),
+  } as CSSProperties;
 
   return (
     <div className="min-h-screen relative">
@@ -343,7 +348,7 @@ const RsvpSection = ({ s, t, invitationId }: SectionProps & { invitationId: stri
             <label className="block text-xs font-sans mb-1.5 tracking-wide" style={{ color: t.mutedColor }}>PARTICIPARE *</label>
             <div className="flex gap-3">
               {(["yes", "no"] as const).map(v => (
-                <button key={v} type="button" onClick={() => setAttendance(v)}
+                <button key={v} type="button" onClick={() => setAttendance(v)} aria-pressed={attendance === v}
                   className="flex-1 py-3 rounded-xl border text-sm tracking-wide transition-colors"
                   style={attendance === v ? { backgroundColor: t.primaryColor, color: t.cardColor, borderColor: t.primaryColor } : { borderColor: t.accentColor, color: t.mutedColor }}>
                   {v === "yes" ? "Vin ✓" : "Nu pot ajunge"}
@@ -359,9 +364,9 @@ const RsvpSection = ({ s, t, invitationId }: SectionProps & { invitationId: stri
                   <div key={f.label} className="flex-1">
                     <label className="block text-xs font-sans mb-1.5 tracking-wide" style={{ color: t.mutedColor }}>{f.label}</label>
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => f.set(Math.max(f.min, f.val - 1))} className="w-9 h-9 rounded-lg border flex items-center justify-center" style={{ borderColor: t.accentColor, color: t.mutedColor }}>−</button>
+                      <button type="button" aria-label={"Scade numărul de " + f.label.toLowerCase()} onClick={() => f.set(Math.max(f.min, f.val - 1))} className="w-9 h-9 rounded-lg border flex items-center justify-center" style={{ borderColor: t.accentColor, color: t.mutedColor }}>−</button>
                       <span className="w-8 text-center text-sm" style={{ color: t.textColor }}>{f.val}</span>
-                      <button type="button" onClick={() => f.set(Math.min(10, f.val + 1))} className="w-9 h-9 rounded-lg border flex items-center justify-center" style={{ borderColor: t.accentColor, color: t.mutedColor }}>+</button>
+                      <button type="button" aria-label={"Crește numărul de " + f.label.toLowerCase()} onClick={() => f.set(Math.min(10, f.val + 1))} className="w-9 h-9 rounded-lg border flex items-center justify-center" style={{ borderColor: t.accentColor, color: t.mutedColor }}>+</button>
                     </div>
                   </div>
                 ))}
@@ -370,7 +375,7 @@ const RsvpSection = ({ s, t, invitationId }: SectionProps & { invitationId: stri
                 <div className="space-y-2">
                   <label className="block text-xs font-sans mb-1 tracking-wide" style={{ color: t.mutedColor }}>NUMELE INVITAȚILOR</label>
                   {guestNames.map((g, i) => (
-                    <input key={i} type="text" value={g.name}
+                    <input key={i} type="text" aria-label={"Numele invitatului " + (i + 1)} value={g.name}
                       onChange={e => setGuestNames(prev => prev.map((gg, ii) => ii === i ? { ...gg, name: e.target.value } : gg))}
                       placeholder={g.type === "adult" ? `Adult ${i + 1}` : `Copil`}
                       className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style={inputStyle} maxLength={100} />

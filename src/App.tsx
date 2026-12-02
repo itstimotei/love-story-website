@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import { lazy, Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
@@ -28,31 +29,33 @@ const ProtectedRoute = ({ children }: { children: ReactNode }) => {
 };
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <Toaster theme="dark" />
-      <Suspense fallback={<p role="status" className="p-4 text-sm text-muted-foreground">Se încarcă…</p>}>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="/invite/:slug" element={<PublicInvitation />} />
-            <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
-              <Route index element={<Dashboard />} />
-              <Route path="invitations" element={<InvitationsList />} />
-              <Route path="templates" element={<Templates />} />
-              <Route path="editor/:id" element={<EditorPage />} />
-              <Route path="rsvp/:id" element={<RsvpManagement />} />
-              <Route path="rsvp-config/:id" element={<RsvpConfig />} />
-            </Route>
-            <Route path="/admin/studio" element={<ProtectedRoute><TemplateStudio /></ProtectedRoute>} />
-            <Route path="/admin/studio/:id" element={<ProtectedRoute><TemplateStudio /></ProtectedRoute>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </Suspense>
-    </AuthProvider>
-  </QueryClientProvider>
+  <MotionConfig reducedMotion="user">
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <Toaster theme="dark" />
+        <Suspense fallback={<p role="status" className="p-4 text-sm text-muted-foreground">Se încarcă…</p>}>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/auth" element={<AuthPage />} />
+              <Route path="/invite/:slug" element={<PublicInvitation />} />
+              <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
+                <Route index element={<Dashboard />} />
+                <Route path="invitations" element={<InvitationsList />} />
+                <Route path="templates" element={<Templates />} />
+                <Route path="editor/:id" element={<EditorPage />} />
+                <Route path="rsvp/:id" element={<RsvpManagement />} />
+                <Route path="rsvp-config/:id" element={<RsvpConfig />} />
+              </Route>
+              <Route path="/admin/studio" element={<ProtectedRoute><TemplateStudio /></ProtectedRoute>} />
+              <Route path="/admin/studio/:id" element={<ProtectedRoute><TemplateStudio /></ProtectedRoute>} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </Suspense>
+      </AuthProvider>
+    </QueryClientProvider>
+  </MotionConfig>
 );
 
 export default App;

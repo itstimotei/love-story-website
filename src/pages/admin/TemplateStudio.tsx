@@ -98,7 +98,7 @@ const TemplateStudio = () => {
     const newEl: StudioElement = {
       id: crypto.randomUUID(),
       type,
-      x: Math.round((canvasWidth - lib.defaultWidth) / 2),
+      x: Math.max(0, Math.round((activeScreen.width - lib.defaultWidth) / 2)),
       y: lowestY + 20,
       width: lib.defaultWidth,
       height: lib.defaultHeight,
@@ -115,7 +115,7 @@ const TemplateStudio = () => {
     setTimeout(() => {
       canvasRef.current?.scrollTo({ top: canvasRef.current.scrollHeight, behavior: "smooth" });
     }, 50);
-  }, [activeScreenId, activeScreen, canvasWidth, updateScreen]);
+  }, [activeScreenId, activeScreen, updateScreen]);
 
   const deleteElement = useCallback((elementId: string) => {
     updateScreen(activeScreenId, (screen) => ({
@@ -154,6 +154,7 @@ const TemplateStudio = () => {
 
   const saveTemplate = async () => {
     if (!user) { toast.error("Trebuie să fii conectat"); return; }
+    if (!template.name.trim()) { toast.error("Introdu numele modelului."); return; }
     setSaving(true);
 
     if (editId) {

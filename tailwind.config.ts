@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        serif: ["Cormorant Garamond", "Georgia", "serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
-        script: ["Great Vibes", "cursive"],
+        serif: ['var(--invitation-font-serif, "Cormorant Garamond")', "Georgia", "serif"],
+        sans: ["var(--invitation-font-sans, Inter)", "system-ui", "sans-serif"],
+        script: ['var(--invitation-font-script, "Great Vibes")', "cursive"],
       },
       colors: {
         border: "hsl(var(--border))",
