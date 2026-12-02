@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save, Smartphone, Monitor, ZoomIn, ZoomOut, Layers, Settings2, Paintbrush, Eye } from "lucide-react";
+import { ArrowLeft, Save, Smartphone, Monitor, ZoomIn, ZoomOut, Layers, Settings2, Paintbrush } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -125,13 +125,6 @@ const TemplateStudio = () => {
     if (selectedElementId === elementId) setSelectedElementId(null);
   }, [activeScreenId, selectedElementId, updateScreen]);
 
-  const duplicateElement = useCallback((elementId: string) => {
-    const el = activeScreen.elements.find((e) => e.id === elementId);
-    if (!el) return;
-    const newEl = { ...el, id: crypto.randomUUID(), x: el.x + 20, y: el.y + 20, zIndex: activeScreen.elements.length + 1 };
-    updateScreen(activeScreenId, (screen) => ({ ...screen, elements: [...screen.elements, newEl] }));
-    setSelectedElementId(newEl.id);
-  }, [activeScreenId, activeScreen, updateScreen]);
 
   const addScreen = useCallback(() => {
     const newScreen = createDefaultScreen(template.screens.length);

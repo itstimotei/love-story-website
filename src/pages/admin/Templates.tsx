@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { Copy, Eye, Plus, Trash2, PenTool, Loader2, LayoutTemplate, Sparkles } from "lucide-react";
+import { Copy, Plus, Trash2, PenTool, Loader2, LayoutTemplate, Sparkles } from "lucide-react";
 import type { Json, Tables } from "@/integrations/supabase/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { StudioTemplate } from "@/types/studio";

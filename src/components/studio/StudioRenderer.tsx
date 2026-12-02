@@ -144,7 +144,7 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
         );
 
       case "countdown":
-        return <CountdownElement targetDate={content.targetDate} style={baseText} color={s.color} />;
+        return <CountdownElement targetDate={content.targetDate} style={baseText} />;
 
       case "locationCard":
         return (
@@ -312,7 +312,7 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
 };
 
 // Live countdown
-const CountdownElement = ({ targetDate, style, color }: { targetDate: string; style: React.CSSProperties; color?: string }) => {
+const CountdownElement = ({ targetDate, style }: { targetDate: string; style: React.CSSProperties }) => {
   const [diff, setDiff] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
 
   useEffect(() => {

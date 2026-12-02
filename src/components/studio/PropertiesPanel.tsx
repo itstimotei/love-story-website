@@ -1,5 +1,5 @@
 import { StudioElement, StudioElementContent, StudioElementStyle } from "@/types/studio";
-import { Eye, EyeOff, Copy, Trash2 } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 
 interface Props {
   element: StudioElement | null;
