@@ -6,7 +6,8 @@ interface Props {
   onUpdate: (updates: Partial<StudioElement>) => void;
 }
 
-const inputClass = "w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary";
+const inputClass =
+  "w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary";
 const labelClass = "text-[10px] text-muted-foreground mb-0.5 block";
 const sectionClass = "text-[10px] font-medium text-muted-foreground tracking-widest uppercase mb-2";
 
