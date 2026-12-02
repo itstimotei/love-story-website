@@ -173,7 +173,7 @@ const TemplateStudio = () => {
       if (error) { toast.error("Eroare: " + error.message); }
       else { toast.success("Salvat cu succes!"); }
     } else {
-      const slug = `template-${Date.now()}`;
+      const slug = `template-${crypto.randomUUID()}`;
       const { data, error } = await supabase.from("invitations").insert({
         title: template.name,
         slug,

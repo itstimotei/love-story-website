@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,7 +13,7 @@ interface Invitation {
   slug: string;
   created_at: string;
   is_template: boolean;
-  content: any;
+  content: Json;
 }
 
 const InvitationsList = () => {
@@ -22,23 +22,24 @@ const InvitationsList = () => {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     if (!user) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("invitations")
       .select("id, title, slug, created_at, is_template, content")
       .eq("user_id", user.id)
       .eq("is_template", false)
       .order("created_at", { ascending: false });
-    setInvitations(data || []);
+    if (error) toast.error("Invitațiile nu au putut fi încărcate.");
+    setInvitations(data ?? []);
     setLoading(false);
-  };
+  }, [user]);
 
-  useEffect(() => { load(); }, [user]);
+  useEffect(() => { void load(); }, [load]);
 
   const createNew = async () => {
     if (!user) return;
-    const slug = `invite-${Date.now()}`;
+    const slug = `invite-${crypto.randomUUID()}`;
     const { data, error } = await supabase
       .from("invitations")
       .insert({
@@ -59,14 +60,18 @@ const InvitationsList = () => {
 
   const deleteInv = async (id: string) => {
     if (!confirm("Sigur vrei să ștergi această invitație?")) return;
-    await supabase.from("invitations").delete().eq("id", id);
+    const { error } = await supabase.from("invitations").delete().eq("id", id);
+    if (error) {
+      toast.error("Invitația nu a putut fi ștearsă.");
+      return;
+    }
     toast.success("Invitație ștearsă");
     load();
   };
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 className="font-serif text-2xl text-card-foreground">Invitațiile mele</h2>
         <button
           onClick={createNew}
@@ -91,7 +96,7 @@ const InvitationsList = () => {
       ) : (
         <div className="space-y-3">
           {invitations.map((inv) => (
-            <div key={inv.id} className="bg-card rounded-xl border border-border p-4 flex items-center gap-4">
+            <div key={inv.id} className="bg-card rounded-xl border border-border p-4 flex flex-wrap items-center gap-4">
               <div className="flex-1 min-w-0">
                 <h3 className="font-serif text-lg text-card-foreground truncate">{inv.title}</h3>
                 <p className="text-xs text-muted-foreground font-sans">
@@ -108,7 +113,7 @@ const InvitationsList = () => {
                   <Users size={16} />
                 </Link>
                 <Link
-                  to={inv.content?.screens ? `/admin/studio/${inv.id}` : `/admin/editor/${inv.id}`}
+                  to={inv.content && typeof inv.content === "object" && !Array.isArray(inv.content) && Array.isArray(inv.content.screens) ? `/admin/studio/${inv.id}` : `/admin/editor/${inv.id}`}
                   className="p-2 rounded-lg hover:bg-muted/50 text-muted-foreground"
                   title="Editează"
                 >

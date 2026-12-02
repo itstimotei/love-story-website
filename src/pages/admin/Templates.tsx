@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { Copy, Eye, Plus, Trash2, PenTool, Loader2, LayoutTemplate, Sparkles } from "lucide-react";
-import type { Json } from "@/integrations/supabase/types";
+import type { Json, Tables } from "@/integrations/supabase/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { StudioTemplate } from "@/types/studio";
 import { BUILT_IN_STUDIO_TEMPLATES } from "@/types/builtInTemplates";
@@ -30,9 +30,9 @@ const Templates = () => {
   });
 
   // Use a built-in studio template → create invitation from it
-  const useBuiltInTemplate = async (tpl: typeof BUILT_IN_STUDIO_TEMPLATES[0]) => {
+  const createFromBuiltInTemplate = async (tpl: typeof BUILT_IN_STUDIO_TEMPLATES[0]) => {
     if (!user) { toast.error("Trebuie să fii conectat"); return; }
-    const slug = `invite-${Date.now()}`;
+    const slug = `invite-${crypto.randomUUID()}`;
     const { data, error } = await supabase
       .from("invitations")
       .insert({
@@ -50,9 +50,9 @@ const Templates = () => {
   };
 
   // Use a custom template → clone its content into a new invitation
-  const useCustomTemplate = async (tpl: any) => {
+  const createFromCustomTemplate = async (tpl: Tables<"invitations">) => {
     if (!user) { toast.error("Trebuie să fii conectat"); return; }
-    const slug = `invite-${Date.now()}`;
+    const slug = `invite-${crypto.randomUUID()}`;
     const { data, error } = await supabase
       .from("invitations")
       .insert({
@@ -123,7 +123,7 @@ const Templates = () => {
                 {/* Hover overlay */}
                 <div className="absolute inset-0 bg-background/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   <button
-                    onClick={() => useBuiltInTemplate(t)}
+                    onClick={() => createFromBuiltInTemplate(t)}
                     className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-xs hover:opacity-90"
                   >
                     <Copy size={14} /> Folosește
@@ -169,7 +169,7 @@ const Templates = () => {
                         <button onClick={() => editTemplate(tpl.id)} className="p-2.5 bg-primary text-primary-foreground rounded-lg hover:opacity-90" title="Editează">
                           <PenTool size={16} />
                         </button>
-                        <button onClick={() => useCustomTemplate(tpl)} className="p-2.5 bg-accent text-accent-foreground rounded-lg hover:opacity-90" title="Creează invitație">
+                        <button onClick={() => createFromCustomTemplate(tpl)} className="p-2.5 bg-accent text-accent-foreground rounded-lg hover:opacity-90" title="Creează invitație">
                           <Copy size={16} />
                         </button>
                         <button onClick={() => deleteTemplate(tpl.id)} className="p-2.5 bg-destructive/20 text-destructive rounded-lg hover:bg-destructive/30" title="Șterge">
