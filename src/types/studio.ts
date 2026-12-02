@@ -1,3 +1,6 @@
+import type { Json } from "@/integrations/supabase/types";
+import type { StudioLibraryIcon } from "@/components/studio/libraryIcons";
+
 export type StudioElementType =
   | "text"
   | "heading"
@@ -101,6 +104,43 @@ export interface StudioElementStyle {
   borderBottomRightRadius?: number;
 }
 
+export interface StudioElementContent {
+  [key: string]: Json | undefined;
+  text?: string;
+  src?: string;
+  alt?: string;
+  link?: string;
+  groom?: string;
+  bride?: string;
+  separator?: string;
+  label?: string;
+  date?: string;
+  targetDate?: string;
+  name?: string;
+  address?: string;
+  time?: string;
+  mapsLink?: string;
+  title?: string;
+  deadline?: string;
+  description?: string;
+  fields?: string[];
+  events?: { time: string; title: string; icon: string }[];
+  images?: string[];
+  columns?: number;
+  backgroundImage?: string;
+  subtitle?: string;
+  phone?: string;
+  message?: string;
+  links?: { platform: string; url: string }[];
+  quote?: string;
+  author?: string;
+  items?: string[];
+  ordered?: boolean;
+  value?: string | number;
+  max?: number;
+  url?: string;
+}
+
 export interface StudioElement {
   id: string;
   type: StudioElementType;
@@ -108,7 +148,7 @@ export interface StudioElement {
   y: number;
   width: number;
   height: number;
-  content: Record<string, any>;
+  content: StudioElementContent;
   style: StudioElementStyle;
   locked: boolean;
   visible: boolean;
@@ -141,7 +181,7 @@ export interface StudioTemplate {
 
 export type PreviewMode = "mobile" | "desktop";
 
-export const ELEMENT_LIBRARY: { category: string; items: { type: StudioElementType; label: string; icon: string; defaultWidth: number; defaultHeight: number; defaultContent: Record<string, any>; defaultStyle: Partial<StudioElementStyle> }[] }[] = [
+export const ELEMENT_LIBRARY: { category: string; items: { type: StudioElementType; label: string; icon: StudioLibraryIcon; defaultWidth: number; defaultHeight: number; defaultContent: StudioElementContent; defaultStyle: Partial<StudioElementStyle> }[] }[] = [
   {
     category: "Text",
     items: [

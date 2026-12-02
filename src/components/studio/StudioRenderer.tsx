@@ -1,4 +1,4 @@
-import { StudioTemplate, StudioScreen, StudioElement } from "@/types/studio";
+import { StudioTemplate, StudioScreen, StudioElement, StudioElementContent, StudioElementStyle } from "@/types/studio";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -69,7 +69,7 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
     color: s.color,
     textAlign: s.textAlign,
     textDecoration: s.textDecoration,
-    textTransform: s.textTransform as any,
+    textTransform: s.textTransform,
     width: "100%",
     height: "100%",
     display: "flex",
@@ -152,7 +152,7 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
         return (
           <div className="overflow-hidden p-3 w-full h-full" style={{ color: s.color }}>
             <div className="relative pl-6">
-              {(content.events || []).map((ev: any, i: number) => (
+              {(content.events || []).map((ev, i) => (
                 <div key={i} className="mb-4 last:mb-0 relative">
                   <div className="absolute left-[-20px] top-0.5 w-3 h-3 rounded-full" style={{ backgroundColor: template.globalStyles.primaryColor, boxShadow: `0 0 0 3px ${template.globalStyles.primaryColor}33` }} />
                   {i < (content.events?.length || 0) - 1 && <div className="absolute left-[-15px] top-3 w-0.5 h-full" style={{ backgroundColor: `${template.globalStyles.primaryColor}33` }} />}
@@ -231,7 +231,7 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
       case "socialLinks":
         return (
           <div className="flex items-center justify-center gap-3 w-full h-full">
-            {(content.links || []).map((l: any, i: number) => (
+            {(content.links || []).map((l, i) => (
               <a key={i} href={l.url || "#"} target="_blank" rel="noopener" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs text-white/60 hover:bg-white/20 transition-colors">
                 {l.platform?.charAt(0).toUpperCase()}
               </a>
@@ -273,7 +273,7 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
         return (
           <div className="w-full h-full flex items-center" style={{ borderRadius: s.borderRadius }}>
             <div className="w-full h-full rounded-full overflow-hidden" style={{ backgroundColor: s.backgroundColor }}>
-              <div className="h-full rounded-full" style={{ width: `${(content.value / content.max) * 100}%`, backgroundColor: template.globalStyles.primaryColor }} />
+              <div className="h-full rounded-full" style={{ width: `${(Number(content.value ?? 0) / Math.max(1, content.max ?? 100)) * 100}%`, backgroundColor: template.globalStyles.primaryColor }} />
             </div>
           </div>
         );
@@ -334,7 +334,7 @@ const CountdownElement = ({ targetDate, style, color }: { targetDate: string; st
 };
 
 // Functional RSVP form
-const RsvpFormElement = ({ content, style: s, invitationId, primaryColor }: { content: any; style: any; invitationId: string | null; primaryColor: string }) => {
+const RsvpFormElement = ({ content, style: s, invitationId, primaryColor }: { content: StudioElementContent; style: StudioElementStyle; invitationId: string | null; primaryColor: string }) => {
   const [fullName, setFullName] = useState("");
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
   const [adults, setAdults] = useState(1);

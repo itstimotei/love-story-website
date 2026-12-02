@@ -215,7 +215,7 @@ const CanvasElement = ({ element, selected, onSelect, onUpdate, onDelete, canvas
         return (
           <div style={{ ...baseStyle, width: "100%", height: "100%" }} className="select-none overflow-hidden p-3">
             <div className="relative pl-6">
-              {(element.content.events || []).map((ev: any, i: number) => (
+              {(element.content.events || []).map((ev, i) => (
                 <div key={i} className="mb-4 last:mb-0 relative">
                   <div className="absolute left-[-20px] top-0 w-3 h-3 rounded-full bg-blue-500 border-2 border-blue-500/30" />
                   {i < (element.content.events?.length || 0) - 1 && <div className="absolute left-[-15px] top-3 w-0.5 h-full bg-blue-500/20" />}
@@ -295,7 +295,7 @@ const CanvasElement = ({ element, selected, onSelect, onUpdate, onDelete, canvas
       case "socialLinks":
         return (
           <div className="flex items-center justify-center gap-3 w-full h-full select-none">
-            {(element.content.links || []).map((l: any, i: number) => (
+            {(element.content.links || []).map((l, i) => (
               <div key={i} className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs text-white/60">
                 {l.platform?.charAt(0).toUpperCase()}
               </div>
@@ -306,7 +306,7 @@ const CanvasElement = ({ element, selected, onSelect, onUpdate, onDelete, canvas
         return (
           <div className="w-full h-full flex items-center select-none" style={{ borderRadius: s.borderRadius }}>
             <div className="w-full h-full rounded-full overflow-hidden" style={{ backgroundColor: s.backgroundColor }}>
-              <div className="h-full rounded-full bg-blue-500" style={{ width: `${(element.content.value / element.content.max) * 100}%` }} />
+              <div className="h-full rounded-full bg-blue-500" style={{ width: `${(Number(element.content.value ?? 0) / Math.max(1, element.content.max ?? 100)) * 100}%` }} />
             </div>
           </div>
         );

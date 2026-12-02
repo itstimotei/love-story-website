@@ -1,4 +1,4 @@
-import { StudioElement, StudioElementStyle } from "@/types/studio";
+import { StudioElement, StudioElementContent, StudioElementStyle } from "@/types/studio";
 import { Eye, EyeOff, Copy, Trash2 } from "lucide-react";
 
 interface Props {
@@ -25,7 +25,7 @@ const PropertiesPanel = ({ element, onUpdate }: Props) => {
     onUpdate({ style: { ...element.style, ...updates } });
   };
 
-  const updateContent = (updates: Record<string, any>) => {
+  const updateContent = (updates: Partial<StudioElementContent>) => {
     onUpdate({ content: { ...element.content, ...updates } });
   };
 
@@ -88,7 +88,7 @@ const PropertiesPanel = ({ element, onUpdate }: Props) => {
           <div><label className={labelClass}>Alt</label><input value={element.content.alt || ""} onChange={(e) => updateContent({ alt: e.target.value })} className={inputClass} /></div>
           <div>
             <label className={labelClass}>Object Fit</label>
-            <select value={element.style.objectFit || "cover"} onChange={(e) => updateStyle({ objectFit: e.target.value as any })} className={inputClass}>
+            <select value={element.style.objectFit || "cover"} onChange={(e) => updateStyle({ objectFit: e.target.value as StudioElementStyle["objectFit"] })} className={inputClass}>
               {["cover", "contain", "fill", "none"].map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </div>
@@ -231,13 +231,13 @@ const PropertiesPanel = ({ element, onUpdate }: Props) => {
             </div>
             <div>
               <label className={labelClass}>Transform</label>
-              <select value={element.style.textTransform || "none"} onChange={(e) => updateStyle({ textTransform: e.target.value as any })} className={inputClass}>
+              <select value={element.style.textTransform || "none"} onChange={(e) => updateStyle({ textTransform: e.target.value as StudioElementStyle["textTransform"] })} className={inputClass}>
                 {["none", "uppercase", "lowercase", "capitalize"].map((v) => <option key={v} value={v}>{v}</option>)}
               </select>
             </div>
             <div>
               <label className={labelClass}>Decoration</label>
-              <select value={element.style.textDecoration || "none"} onChange={(e) => updateStyle({ textDecoration: e.target.value as any })} className={inputClass}>
+              <select value={element.style.textDecoration || "none"} onChange={(e) => updateStyle({ textDecoration: e.target.value as StudioElementStyle["textDecoration"] })} className={inputClass}>
                 {["none", "underline", "line-through"].map((v) => <option key={v} value={v}>{v}</option>)}
               </select>
             </div>

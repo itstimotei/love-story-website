@@ -1,5 +1,5 @@
-import { ELEMENT_LIBRARY, StudioElementType, StudioElement, StudioElementStyle } from "@/types/studio";
-import * as Icons from "lucide-react";
+import { ELEMENT_LIBRARY, StudioElementType } from "@/types/studio";
+import { studioLibraryIcons, type StudioLibraryIcon } from "./libraryIcons";
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
@@ -13,9 +13,9 @@ const ElementLibrary = ({ onAddElement }: Props) => {
   const toggle = (cat: string) =>
     setExpanded((p) => ({ ...p, [cat]: !p[cat] }));
 
-  const getIcon = (iconName: string) => {
-    const Icon = (Icons as any)[iconName];
-    return Icon ? <Icon size={16} /> : null;
+  const getIcon = (iconName: StudioLibraryIcon) => {
+    const Icon = studioLibraryIcons[iconName];
+    return <Icon size={16} aria-hidden="true" />;
   };
 
   return (
@@ -25,6 +25,7 @@ const ElementLibrary = ({ onAddElement }: Props) => {
         <div key={category.category}>
           <button
             onClick={() => toggle(category.category)}
+            aria-expanded={!!expanded[category.category]}
             className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-sans text-foreground hover:bg-muted/50 rounded-lg transition-colors"
           >
             {expanded[category.category] ? <ChevronDown size={12} /> : <ChevronRight size={12} />}

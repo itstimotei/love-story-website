@@ -101,7 +101,7 @@ const TemplateStudio = () => {
       width: lib.defaultWidth,
       height: lib.defaultHeight,
       content: { ...lib.defaultContent },
-      style: { ...lib.defaultStyle } as any,
+      style: { ...lib.defaultStyle },
       locked: false,
       visible: true,
       zIndex: activeScreen.elements.length + 1,
