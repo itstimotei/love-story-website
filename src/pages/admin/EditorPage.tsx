@@ -6,12 +6,12 @@ import { toast } from "sonner";
 import { ArrowLeft, Eye, Save, GripVertical, EyeOff, ChevronRight } from "lucide-react";
 import SectionEditor from "@/components/admin/SectionEditor";
 import ThemeEditor from "@/components/admin/ThemeEditor";
-import type { Json } from "@/integrations/supabase/types";
+import type { Json, Tables } from "@/integrations/supabase/types";
 
 const EditorPage = () => {
   const { id } = useParams<{ id: string }>();
   const [content, setContent] = useState<InvitationContent | null>(null);
-  const [invitation, setInvitation] = useState<any>(null);
+  const [invitation, setInvitation] = useState<Tables<"invitations">>(null);
   const [selectedSection, setSelectedSection] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"sections" | "theme" | "settings">(
     "sections",
@@ -211,8 +211,6 @@ const EditorPage = () => {
             <SectionEditor
               section={selectedSectionData}
               onUpdate={(updates) => updateSection(selectedSectionData.id, updates)}
-              groomName={content.groomName}
-              brideName={content.brideName}
             />
           ) : (
             <div className="flex items-center justify-center h-full text-muted-foreground text-sm">

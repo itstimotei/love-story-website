@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { InvitationContent, DEFAULT_INVITATION_CONTENT } from "@/types/invitation";
+import { InvitationContent, InvitationSection, InvitationTheme } from "@/types/invitation";
 import { StudioTemplate } from "@/types/studio";
 import StudioRenderer from "@/components/studio/StudioRenderer";
 import { motion } from "framer-motion";
 import { Wine, Church, UtensilsCrossed, Cake, PartyPopper, MapPin, Clock, Navigation } from "lucide-react";
 import { toast } from "sonner";
-import { FormEvent } from "react";
+import type { FormEvent } from "react";
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, typeof Wine> = {
   wine: Wine, church: Church, restaurant: UtensilsCrossed, cake: Cake, party: PartyPopper,
 };
 
@@ -42,9 +42,9 @@ const PublicInvitation = () => {
         .single();
       if (data) {
         setInvitationId(data.id);
-        const raw = data.content as any;
+        const raw = data.content;
         // Detect format: StudioTemplate has screens[], InvitationContent has sections[]
-        if (raw && raw.screens && Array.isArray(raw.screens)) {
+        if (raw && typeof raw === "object" && !Array.isArray(raw) && Array.isArray(raw.screens)) {
           setStudioContent(raw as unknown as StudioTemplate);
         } else {
           setContent(raw as unknown as InvitationContent);
@@ -107,7 +107,7 @@ const PublicInvitation = () => {
   );
 };
 
-const RenderSection = ({ section, content, theme, invitationId }: { section: any; content: InvitationContent; theme: InvitationContent["theme"]; invitationId: string | null }) => {
+const RenderSection = ({ section, content, theme, invitationId }: { section: InvitationSection; content: InvitationContent; theme: InvitationTheme; invitationId: string | null }) => {
   switch (section.type) {
     case "hero": return <HeroSection s={section} c={content} t={theme} />;
     case "gallery": return <GallerySection s={section} t={theme} />;
@@ -121,7 +121,9 @@ const RenderSection = ({ section, content, theme, invitationId }: { section: any
   }
 };
 
-const HeroSection = ({ s, c, t }: any) => (
+type SectionProps = { s: InvitationSection; t: InvitationTheme };
+
+const HeroSection = ({ s, c, t }: SectionProps & { c: InvitationContent }) => (
   <section className="flex flex-col items-center pt-10 pb-6 px-6">
     <Reveal><p className="text-xs tracking-[0.35em] mb-6" style={{ color: t.mutedColor }}>{s.content.subtitle}</p></Reveal>
     <Reveal delay={0.1}>
@@ -139,17 +141,19 @@ const HeroSection = ({ s, c, t }: any) => (
   </section>
 );
 
-const GallerySection = ({ s, t }: any) => {
+const GallerySection = ({ s, t }: SectionProps) => {
   const [idx, setIdx] = useState(0);
+  const photos = s.content.photos ?? [];
+  if (!photos.length) return null;
   return (
     <section className="py-8 px-6">
       <Reveal><h2 className="font-serif text-2xl text-center tracking-[0.15em] mb-6" style={{ color: t.textColor }}>{s.content.title}</h2></Reveal>
       <Reveal>
         <div className="relative overflow-hidden rounded-xl aspect-square">
-          <img src={s.content.photos[idx]} alt={`Foto ${idx + 1}`} className="w-full h-full object-cover" loading="lazy" />
+          <img src={photos[idx] ?? photos[0]} alt={`Foto ${idx + 1}`} className="w-full h-full object-cover" loading="lazy" />
         </div>
         <div className="flex justify-center gap-1.5 mt-4">
-          {s.content.photos.map((_: any, i: number) => (
+          {photos.map((_, i) => (
             <button key={i} onClick={() => setIdx(i)} className="w-2 h-2 rounded-full transition-colors" style={{ backgroundColor: i === idx ? t.primaryColor : t.accentColor }} />
           ))}
         </div>
@@ -158,7 +162,7 @@ const GallerySection = ({ s, t }: any) => {
   );
 };
 
-const MessageSection = ({ s, t }: any) => (
+const MessageSection = ({ s, t }: SectionProps) => (
   <section className="py-8 px-6">
     <Reveal><h2 className="font-serif text-2xl text-center tracking-[0.15em] mb-5" style={{ color: t.textColor }}>{s.content.title}</h2></Reveal>
     <Reveal delay={0.1}><p className="font-sans text-sm leading-relaxed text-center mb-6" style={{ color: t.mutedColor }}>{s.content.message}</p></Reveal>
@@ -170,13 +174,13 @@ const MessageSection = ({ s, t }: any) => (
   </section>
 );
 
-const TimelineSection = ({ s, t }: any) => (
+const TimelineSection = ({ s, t }: SectionProps) => (
   <section className="py-8 px-6">
     <Reveal><h2 className="font-serif text-2xl text-center tracking-[0.15em] mb-8" style={{ color: t.textColor }}>{s.content.title}</h2></Reveal>
     <div className="relative">
       <div className="absolute left-[22px] top-2 bottom-2 w-px" style={{ backgroundColor: t.accentColor }} />
       <div className="flex flex-col gap-6">
-        {(s.content.events as any[]).map((event: any, i: number) => {
+        {(s.content.events ?? []).map((event, i) => {
           const Icon = iconMap[event.icon] || Wine;
           return (
             <Reveal key={i} delay={i * 0.1}>
@@ -198,13 +202,13 @@ const TimelineSection = ({ s, t }: any) => (
   </section>
 );
 
-const DressCodeSection = ({ s, t }: any) => (
+const DressCodeSection = ({ s, t }: SectionProps) => (
   <section className="py-8 px-6">
     <Reveal><h2 className="font-serif text-2xl text-center tracking-[0.15em] mb-4" style={{ color: t.textColor }}>{s.content.title}</h2></Reveal>
     <Reveal delay={0.1}><p className="font-sans text-sm text-center mb-6" style={{ color: t.mutedColor }}>{s.content.description}</p></Reveal>
     <Reveal delay={0.2}>
       <div className="flex justify-center gap-3">
-        {(s.content.swatches as string[]).map((color: string, i: number) => (
+        {(s.content.swatches ?? []).map((color: string, i: number) => (
           <div key={i} className="w-10 h-14 rounded-lg shadow-sm border" style={{ backgroundColor: color, borderColor: t.accentColor }} />
         ))}
       </div>
@@ -212,10 +216,10 @@ const DressCodeSection = ({ s, t }: any) => (
   </section>
 );
 
-const LocationsSection = ({ s, t }: any) => (
+const LocationsSection = ({ s, t }: SectionProps) => (
   <section className="py-8 px-6">
     <Reveal><h2 className="font-serif text-2xl text-center tracking-[0.15em] mb-6" style={{ color: t.textColor }}>{s.content.title}</h2></Reveal>
-    {["church", "restaurant"].map((key) => {
+    {(["church", "restaurant"] as const).map((key) => {
       const loc = s.content[key];
       if (!loc) return null;
       return (
@@ -248,7 +252,7 @@ const LocationsSection = ({ s, t }: any) => (
 
 interface GuestName { type: "adult" | "child"; name: string; }
 
-const RsvpSection = ({ s, t, invitationId }: { s: any; t: any; invitationId: string | null }) => {
+const RsvpSection = ({ s, t, invitationId }: SectionProps & { invitationId: string | null }) => {
   const [fullName, setFullName] = useState("");
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
   const [adults, setAdults] = useState(1);
@@ -283,7 +287,7 @@ const RsvpSection = ({ s, t, invitationId }: { s: any; t: any; invitationId: str
       attendance,
       adults,
       children,
-      guest_names: guestNames as any,
+      guest_names: guestNames.map(({ type, name }) => ({ type, name })),
       phone: phone.trim(),
       message: message.trim() || null,
     });
@@ -380,7 +384,7 @@ const RsvpSection = ({ s, t, invitationId }: { s: any; t: any; invitationId: str
   );
 };
 
-const FooterSection = ({ s, c, t }: any) => (
+const FooterSection = ({ s, c, t }: SectionProps & { c: InvitationContent }) => (
   <section className="py-12 px-6 text-center">
     <Reveal><p className="font-script text-4xl mb-3" style={{ color: t.primaryColor }}>{s.content.topText}</p></Reveal>
     <Reveal delay={0.1}><p className="font-sans text-sm mb-2" style={{ color: t.mutedColor }}>{s.content.message}</p></Reveal>

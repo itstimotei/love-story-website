@@ -1,15 +1,13 @@
-import { InvitationSection, SECTION_LABELS } from "@/types/invitation";
+import { InvitationSection, SectionContent, SECTION_LABELS } from "@/types/invitation";
 import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 
 interface SectionEditorProps {
   section: InvitationSection;
   onUpdate: (updates: Partial<InvitationSection>) => void;
-  groomName: string;
-  brideName: string;
 }
 
-const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEditorProps) => {
-  const updateContent = (key: string, value: any) => {
+const SectionEditor = ({ section, onUpdate }: SectionEditorProps) => {
+  const updateContent = <Key extends keyof SectionContent,>(key: Key, value: SectionContent[Key]) => {
     onUpdate({ content: { ...section.content, [key]: value } });
   };
 
@@ -46,12 +44,12 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
             <Field label="Titlu" value={section.content.title} onChange={(v) => updateContent("title", v)} />
             <div>
               <label className="block text-xs text-muted-foreground mb-2">Fotografii (URL-uri)</label>
-              {(section.content.photos as string[]).map((photo: string, i: number) => (
+              {(section.content.photos ?? []).map((photo: string, i: number) => (
                 <div key={i} className="flex gap-2 mb-2">
                   <input
                     value={photo}
                     onChange={(e) => {
-                      const photos = [...section.content.photos];
+                      const photos = [...(section.content.photos ?? [])];
                       photos[i] = e.target.value;
                       updateContent("photos", photos);
                     }}
@@ -60,7 +58,7 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
                   />
                   <button
                     onClick={() => {
-                      const photos = section.content.photos.filter((_: any, idx: number) => idx !== i);
+                      const photos = (section.content.photos ?? []).filter((_, idx) => idx !== i);
                       updateContent("photos", photos);
                     }}
                     className="p-2 rounded-lg text-destructive hover:bg-destructive/10"
@@ -70,7 +68,7 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
                 </div>
               ))}
               <button
-                onClick={() => updateContent("photos", [...section.content.photos, "/placeholder.svg"])}
+                onClick={() => updateContent("photos", [...(section.content.photos ?? []), "/placeholder.svg"])}
                 className="flex items-center gap-1 text-xs text-sage hover:underline"
               >
                 <Plus size={12} /> Adaugă foto
@@ -94,13 +92,13 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
             <Field label="Titlu" value={section.content.title} onChange={(v) => updateContent("title", v)} />
             <div>
               <label className="block text-xs text-muted-foreground mb-2">Evenimente</label>
-              {(section.content.events as any[]).map((event: any, i: number) => (
+              {(section.content.events ?? []).map((event, i) => (
                 <div key={i} className="bg-card border border-border rounded-lg p-3 mb-2 space-y-2">
                   <div className="flex gap-2">
                     <input
                       value={event.time}
                       onChange={(e) => {
-                        const events = [...section.content.events];
+                        const events = [...(section.content.events ?? [])];
                         events[i] = { ...events[i], time: e.target.value };
                         updateContent("events", events);
                       }}
@@ -110,7 +108,7 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
                     <input
                       value={event.title}
                       onChange={(e) => {
-                        const events = [...section.content.events];
+                        const events = [...(section.content.events ?? [])];
                         events[i] = { ...events[i], title: e.target.value };
                         updateContent("events", events);
                       }}
@@ -119,7 +117,7 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
                     />
                     <button
                       onClick={() => {
-                        const events = section.content.events.filter((_: any, idx: number) => idx !== i);
+                        const events = (section.content.events ?? []).filter((_, idx) => idx !== i);
                         updateContent("events", events);
                       }}
                       className="p-1 text-destructive"
@@ -130,7 +128,7 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
                   <input
                     value={event.description}
                     onChange={(e) => {
-                      const events = [...section.content.events];
+                      const events = [...(section.content.events ?? [])];
                       events[i] = { ...events[i], description: e.target.value };
                       updateContent("events", events);
                     }}
@@ -140,7 +138,7 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
                   <select
                     value={event.icon}
                     onChange={(e) => {
-                      const events = [...section.content.events];
+                      const events = [...(section.content.events ?? [])];
                       events[i] = { ...events[i], icon: e.target.value };
                       updateContent("events", events);
                     }}
@@ -155,7 +153,7 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
                 </div>
               ))}
               <button
-                onClick={() => updateContent("events", [...section.content.events, { time: "", title: "", description: "", icon: "wine" }])}
+                onClick={() => updateContent("events", [...(section.content.events ?? []), { time: "", title: "", description: "", icon: "wine" }])}
                 className="flex items-center gap-1 text-xs text-sage hover:underline"
               >
                 <Plus size={12} /> Adaugă eveniment
@@ -172,20 +170,20 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
             <div>
               <label className="block text-xs text-muted-foreground mb-2">Culori paletă</label>
               <div className="flex flex-wrap gap-2 mb-2">
-                {(section.content.swatches as string[]).map((color: string, i: number) => (
+                {(section.content.swatches ?? []).map((color: string, i: number) => (
                   <div key={i} className="flex items-center gap-1">
                     <input
                       type="color"
                       value={color}
                       onChange={(e) => {
-                        const swatches = [...section.content.swatches];
+                        const swatches = [...(section.content.swatches ?? [])];
                         swatches[i] = e.target.value;
                         updateContent("swatches", swatches);
                       }}
                       className="w-8 h-8 rounded cursor-pointer border border-border"
                     />
                     <button
-                      onClick={() => updateContent("swatches", section.content.swatches.filter((_: any, idx: number) => idx !== i))}
+                      onClick={() => updateContent("swatches", (section.content.swatches ?? []).filter((_, idx) => idx !== i))}
                       className="text-destructive"
                     >
                       <Trash2 size={12} />
@@ -194,7 +192,7 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
                 ))}
               </div>
               <button
-                onClick={() => updateContent("swatches", [...section.content.swatches, "#cccccc"])}
+                onClick={() => updateContent("swatches", [...(section.content.swatches ?? []), "#cccccc"])}
                 className="flex items-center gap-1 text-xs text-sage hover:underline"
               >
                 <Plus size={12} /> Adaugă culoare
@@ -246,7 +244,7 @@ const Field = ({ label, value, onChange }: { label: string; value: string; onCha
   <div>
     <label className="block text-xs text-muted-foreground mb-1.5">{label}</label>
     <input
-      value={value}
+      value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
       className="w-full px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
     />
@@ -257,7 +255,7 @@ const TextAreaField = ({ label, value, onChange }: { label: string; value: strin
   <div>
     <label className="block text-xs text-muted-foreground mb-1.5">{label}</label>
     <textarea
-      value={value}
+      value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
       rows={3}
       className="w-full px-3 py-2 rounded-lg border border-border text-sm resize-none focus:outline-none focus:ring-1 focus:ring-sage"

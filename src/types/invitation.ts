@@ -1,12 +1,38 @@
-import { Json } from "@/integrations/supabase/types";
+import type { Json } from "@/integrations/supabase/types";
+
+interface Venue {
+  name?: string;
+  address?: string;
+  time?: string;
+  photo?: string;
+  mapsLink?: string;
+  wazeLink?: string;
+}
+
+export interface SectionContent {
+  title?: string;
+  subtitle?: string;
+  couplePhoto?: string;
+  quote?: string;
+  photos?: string[];
+  message?: string;
+  atmospherePhoto?: string;
+  events?: { time: string; title: string; description: string; icon: string }[];
+  description?: string;
+  swatches?: string[];
+  church?: Venue;
+  restaurant?: Venue;
+  deadline?: string;
+  topText?: string;
+}
 
 export interface InvitationSection {
   id: string;
   type: "hero" | "gallery" | "message" | "timeline" | "dressCode" | "locations" | "rsvp" | "footer";
   enabled: boolean;
   order: number;
-  content: Record<string, any>;
-  style: Record<string, any>;
+  content: SectionContent;
+  style: Record<string, Json>;
 }
 
 export interface InvitationContent {
