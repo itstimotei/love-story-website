@@ -244,7 +244,8 @@ const TemplateStudio = () => {
           disabled={saving}
           className="flex items-center gap-1.5 px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:opacity-90 disabled:opacity-60 shadow-lg shadow-primary/20"
         >
-          <Save size={12} /> {saving ? "Salvare..." : editId ? "Actualizează" : "Salvează"}
+          <Save size={12} />{" "}
+          {saving ? "Salvare..." : editId ? "Actualizează" : "Salvează"}
         </button>
       </div>
 
