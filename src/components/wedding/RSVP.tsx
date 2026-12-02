@@ -26,7 +26,7 @@ const RSVP = () => {
       names.push({ type: "adult", name: guestNames[i]?.type === "adult" ? guestNames[i].name : "" });
     }
     for (let i = 0; i < newChildren; i++) {
-      const existingChild = guestNames.filter(g => g.type === "child")[i];
+      const existingChild = guestNames.filter((g) => g.type === "child")[i];
       names.push({ type: "child", name: existingChild?.name || "" });
     }
     setGuestNames(names);
