@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save, Smartphone, Monitor, ZoomIn, ZoomOut, Layers, Settings2, Paintbrush, Eye } from "lucide-react";
 import { toast } from "sonner";
@@ -24,7 +24,7 @@ const TemplateStudio = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { id: editId } = useParams();
-  const [template, setTemplate] = useState<StudioTemplate>(createDefaultTemplate());
+  const [template, setTemplate] = useState<StudioTemplate>(createDefaultTemplate);
   const [activeScreenId, setActiveScreenId] = useState(template.screens[0].id);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("mobile");
@@ -32,7 +32,7 @@ const TemplateStudio = () => {
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(!editId);
   const [leftTab, setLeftTab] = useState<"elements" | "layers">("elements");
-  const canvasRef = useRef<HTMLDivElement>(null);
+  const [panel, setPanel] = useState<"library" | "properties" | null>(null);
 
   useEffect(() => {
     if (!editId) return;
@@ -48,10 +48,11 @@ const TemplateStudio = () => {
         return;
       }
       const content = data.content as unknown as StudioTemplate;
-      if (content.screens) {
+      if (Array.isArray(content?.screens) && content.screens.length > 0) {
         setTemplate(content);
-        setActiveScreenId(content.screens[0]?.id || "");
+        setActiveScreenId(content.screens[0].id);
       }
+      setSelectedElementId(null);
       setLoaded(true);
     };
     load();
@@ -200,29 +201,30 @@ const TemplateStudio = () => {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className="flex flex-col h-dvh bg-background">
       {/* Top bar */}
-      <div className="flex items-center gap-3 px-4 h-11 border-b border-border bg-card/80 backdrop-blur-sm shrink-0 z-20">
-        <Link to="/admin/templates" className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 px-2 py-1.5 sm:px-4 border-b border-border bg-card/80 backdrop-blur-sm shrink-0 z-20">
+        <Link to="/admin/templates" aria-label="Înapoi la modele" className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground">
           <ArrowLeft size={16} />
         </Link>
         <input
           value={template.name}
           onChange={(e) => setTemplate((p) => ({ ...p, name: e.target.value }))}
-          className="font-medium text-sm text-foreground bg-transparent border-none focus:outline-none w-44"
+          className="font-medium text-sm text-foreground bg-transparent border-none focus:outline-none w-24 sm:w-44"
+          aria-label="Nume model"
           placeholder="Nume template"
         />
         <div className="flex-1" />
 
         <div className="flex items-center gap-0.5 bg-secondary rounded-lg p-0.5">
           <button
-            onClick={() => setPreviewMode("mobile")}
+            onClick={() => setPreviewMode("mobile")} aria-label="Previzualizare mobil" aria-pressed={previewMode === "mobile"}
             className={`p-1.5 rounded-md transition-colors ${previewMode === "mobile" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
           >
             <Smartphone size={13} />
           </button>
           <button
-            onClick={() => setPreviewMode("desktop")}
+            onClick={() => setPreviewMode("desktop")} aria-label="Previzualizare desktop" aria-pressed={previewMode === "desktop"}
             className={`p-1.5 rounded-md transition-colors ${previewMode === "desktop" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
           >
             <Monitor size={13} />
@@ -230,11 +232,11 @@ const TemplateStudio = () => {
         </div>
 
         <div className="flex items-center gap-0.5">
-          <button onClick={() => setZoom((z) => Math.max(0.3, z - 0.1))} className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground">
+          <button aria-label="Micșorează previzualizarea" onClick={() => setZoom((z) => Math.max(0.3, z - 0.1))} className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground">
             <ZoomOut size={13} />
           </button>
           <span className="text-[10px] text-muted-foreground font-mono w-9 text-center">{Math.round(zoom * 100)}%</span>
-          <button onClick={() => setZoom((z) => Math.min(2, z + 0.1))} className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground">
+          <button aria-label="Mărește previzualizarea" onClick={() => setZoom((z) => Math.min(2, z + 0.1))} className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground">
             <ZoomIn size={13} />
           </button>
         </div>
@@ -249,19 +251,34 @@ const TemplateStudio = () => {
         </button>
       </div>
 
+      <div className="flex gap-2 border-b border-border p-2 lg:hidden">
+        <button type="button" className="rounded border border-border px-3 py-1.5 text-xs md:hidden"
+          aria-pressed={panel === "library"} aria-controls="studio-library"
+          onClick={() => setPanel(panel === "library" ? null : "library")}>
+          Elemente și straturi
+        </button>
+        <button type="button" className="rounded border border-border px-3 py-1.5 text-xs"
+          aria-pressed={panel === "properties"} aria-controls="studio-properties"
+          onClick={() => setPanel(panel === "properties" ? null : "properties")}>
+          Proprietăți
+        </button>
+        {panel && <button className="rounded border border-border px-3 py-1.5 text-xs"
+          onClick={() => setPanel(null)}>Planșă</button>}
+      </div>
+
       {/* Body */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left sidebar */}
-        <div className="w-56 border-r border-border bg-card/50 overflow-y-auto shrink-0 hidden md:flex flex-col">
+        <div id="studio-library" className={`w-full md:w-56 border-r border-border bg-card/50 overflow-y-auto shrink-0 md:flex flex-col ${panel === "library" ? "flex" : "hidden"}`}>
           <div className="flex border-b border-border">
             <button
-              onClick={() => setLeftTab("elements")}
+              onClick={() => setLeftTab("elements")} aria-pressed={leftTab === "elements"}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${leftTab === "elements" ? "text-primary border-b-2 border-primary" : "text-muted-foreground hover:text-foreground"}`}
             >
               <Paintbrush size={12} /> Elemente
             </button>
             <button
-              onClick={() => setLeftTab("layers")}
+              onClick={() => setLeftTab("layers")} aria-pressed={leftTab === "layers"}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${leftTab === "layers" ? "text-primary border-b-2 border-primary" : "text-muted-foreground hover:text-foreground"}`}
             >
               <Layers size={12} /> Straturi
@@ -276,7 +293,7 @@ const TemplateStudio = () => {
                 {[...activeScreen.elements].reverse().map((el) => (
                   <button
                     key={el.id}
-                    onClick={() => setSelectedElementId(el.id)}
+                    onClick={() => setSelectedElementId(el.id)} aria-pressed={selectedElementId === el.id}
                     className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${
                       el.id === selectedElementId
                         ? "bg-primary/15 text-primary"
@@ -296,20 +313,23 @@ const TemplateStudio = () => {
         </div>
 
         {/* Canvas area */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className={`flex-1 min-w-0 flex-col overflow-hidden lg:flex ${panel ? "hidden md:flex" : "flex"}`}>
           <div
-            ref={canvasRef}
-            className="flex-1 overflow-auto flex justify-center p-8"
+            className="flex-1 overflow-auto p-3 sm:p-8"
             style={{ background: "radial-gradient(circle at 50% 30%, hsl(222 44% 14%), hsl(222 47% 6%))" }}
             onClick={() => setSelectedElementId(null)}
           >
             <div
+              className="mx-auto shrink-0"
+              style={{ width: canvasWidth * zoom, height: canvasHeight * zoom }}
+            >
+            <div
               className="relative border border-border/50 rounded-2xl shadow-2xl shrink-0"
               style={{
                 width: canvasWidth,
-                minHeight: canvasHeight,
+                height: canvasHeight,
                 transform: `scale(${zoom})`,
-                transformOrigin: "top center",
+                transformOrigin: "top left",
                 backgroundColor: activeScreen.backgroundColor,
                 boxShadow: "0 25px 80px rgba(0,0,0,0.5)",
               }}
@@ -330,9 +350,10 @@ const TemplateStudio = () => {
               {activeScreen.elements.length === 0 && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-3">
                   <Paintbrush size={32} className="opacity-30" />
-                  <span className="text-xs">Adaugă elemente din stânga</span>
+                  <span className="text-xs">Adaugă elemente din bibliotecă</span>
                 </div>
               )}
+            </div>
             </div>
           </div>
 
@@ -343,12 +364,11 @@ const TemplateStudio = () => {
             onAddScreen={addScreen}
             onDeleteScreen={deleteScreen}
             onDuplicateScreen={duplicateScreen}
-            onRenameScreen={(id, name) => updateScreen(id, (s) => ({ ...s, name }))}
           />
         </div>
 
         {/* Right sidebar */}
-        <div className="w-64 border-l border-border bg-card/50 overflow-y-auto shrink-0 p-3 hidden lg:block">
+        <div id="studio-properties" className={`w-full md:w-64 border-l border-border bg-card/50 overflow-y-auto shrink-0 p-3 lg:block ${panel === "properties" ? "block" : "hidden"}`}>
           <PropertiesPanel
             element={selectedElement}
             onUpdate={(updates) => selectedElementId && updateElement(selectedElementId, updates)}
@@ -360,7 +380,7 @@ const TemplateStudio = () => {
             <div>
               <label className="text-[10px] text-muted-foreground mb-1 block">Nume</label>
               <input
-                value={activeScreen.name}
+                aria-label="Numele ecranului" value={activeScreen.name}
                 onChange={(e) => updateScreen(activeScreenId, (s) => ({ ...s, name: e.target.value }))}
                 className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               />
@@ -369,7 +389,7 @@ const TemplateStudio = () => {
               <label className="text-[10px] text-muted-foreground mb-1 block">Fundal</label>
               <div className="flex items-center gap-2">
                 <input
-                  type="color"
+                  aria-label="Culoarea de fundal" type="color"
                   value={activeScreen.backgroundColor}
                   onChange={(e) => updateScreen(activeScreenId, (s) => ({ ...s, backgroundColor: e.target.value }))}
                   className="w-8 h-6 rounded border border-border cursor-pointer"
@@ -377,14 +397,15 @@ const TemplateStudio = () => {
                 <input
                   value={activeScreen.backgroundColor}
                   onChange={(e) => updateScreen(activeScreenId, (s) => ({ ...s, backgroundColor: e.target.value }))}
-                  className="flex-1 px-2 py-1 rounded border border-border text-[10px] bg-secondary text-foreground font-mono"
+                  aria-label="Codul culorii de fundal"
+                  className="min-w-0 flex-1 px-2 py-1 rounded border border-border text-[10px] bg-secondary text-foreground font-mono"
                 />
               </div>
             </div>
             <div>
               <label className="text-[10px] text-muted-foreground mb-1 block">Înălțime min.</label>
               <input
-                type="number"
+                aria-label="Înălțimea minimă" min={1} type="number"
                 value={activeScreen.height}
                 onChange={(e) => updateScreen(activeScreenId, (s) => ({ ...s, height: Number(e.target.value) }))}
                 className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary"

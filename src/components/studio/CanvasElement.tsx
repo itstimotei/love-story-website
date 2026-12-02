@@ -1,4 +1,4 @@
-import { useRef, useCallback, useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { StudioElement } from "@/types/studio";
 import { Lock, Trash2 } from "lucide-react";
 
@@ -12,52 +12,35 @@ interface Props {
 }
 
 const CanvasElement = ({ element, selected, onSelect, onUpdate, onDelete, canvasScale }: Props) => {
-  const elRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
-  const startPos = useRef({ x: 0, y: 0, elX: 0, elY: 0, elW: 0, elH: 0 });
+  const gesture = useRef<{ id: number; resize: boolean; x: number; y: number; start: StudioElement } | null>(null);
 
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (element.locked) return;
-    e.stopPropagation();
+  const begin = (event: PointerEvent<HTMLElement>, resize: boolean) => {
+    if (event.button !== 0 || !event.isPrimary || (event.target as HTMLElement).closest("button")) return;
+    event.stopPropagation();
     onSelect();
-    setDragging(true);
-    startPos.current = { x: e.clientX, y: e.clientY, elX: element.x, elY: element.y, elW: element.width, elH: element.height };
-
-    const handleMove = (ev: MouseEvent) => {
-      const dx = (ev.clientX - startPos.current.x) / canvasScale;
-      const dy = (ev.clientY - startPos.current.y) / canvasScale;
-      onUpdate({ x: Math.round(startPos.current.elX + dx), y: Math.round(startPos.current.elY + dy) });
-    };
-    const handleUp = () => {
-      setDragging(false);
-      window.removeEventListener("mousemove", handleMove);
-      window.removeEventListener("mouseup", handleUp);
-    };
-    window.addEventListener("mousemove", handleMove);
-    window.addEventListener("mouseup", handleUp);
-  }, [element, onUpdate, onSelect, canvasScale]);
-
-  const handleResize = useCallback((e: React.MouseEvent) => {
     if (element.locked) return;
-    e.stopPropagation();
-    e.preventDefault();
-    startPos.current = { x: e.clientX, y: e.clientY, elX: element.x, elY: element.y, elW: element.width, elH: element.height };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    gesture.current = { id: event.pointerId, resize, x: event.clientX, y: event.clientY, start: element };
+    setDragging(true);
+  };
 
-    const handleMove = (ev: MouseEvent) => {
-      const dx = (ev.clientX - startPos.current.x) / canvasScale;
-      const dy = (ev.clientY - startPos.current.y) / canvasScale;
-      onUpdate({
-        width: Math.max(30, Math.round(startPos.current.elW + dx)),
-        height: Math.max(20, Math.round(startPos.current.elH + dy)),
-      });
-    };
-    const handleUp = () => {
-      window.removeEventListener("mousemove", handleMove);
-      window.removeEventListener("mouseup", handleUp);
-    };
-    window.addEventListener("mousemove", handleMove);
-    window.addEventListener("mouseup", handleUp);
-  }, [element, onUpdate, canvasScale]);
+  const move = (event: PointerEvent<HTMLElement>) => {
+    const current = gesture.current;
+    if (!current || event.pointerId !== current.id) return;
+    const dx = (event.clientX - current.x) / canvasScale;
+    const dy = (event.clientY - current.y) / canvasScale;
+    const { start } = current;
+    onUpdate(current.resize
+      ? { width: Math.max(30, Math.round(start.width + dx)), height: Math.max(20, Math.round(start.height + dy)) }
+      : { x: Math.round(start.x + dx), y: Math.round(start.y + dy) });
+  };
+
+  const end = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerId !== gesture.current?.id) return;
+    gesture.current = null;
+    setDragging(false);
+  };
 
   const renderContent = () => {
     const s = element.style;
@@ -343,10 +326,11 @@ const CanvasElement = ({ element, selected, onSelect, onUpdate, onDelete, canvas
 
   return (
     <div
-      ref={elRef}
-      onMouseDown={handleMouseDown}
+      onPointerDown={(event) => begin(event, false)}
+      onPointerMove={move}
+      onLostPointerCapture={end}
       onClick={(e) => { e.stopPropagation(); onSelect(); }}
-      className={`absolute group ${dragging ? "cursor-grabbing" : "cursor-grab"} ${!element.visible ? "opacity-30" : ""}`}
+      className={`absolute group touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"} ${!element.visible ? "opacity-30" : ""}`}
       style={{
         left: element.x,
         top: element.y,
@@ -363,18 +347,20 @@ const CanvasElement = ({ element, selected, onSelect, onUpdate, onDelete, canvas
         <>
           <div className="absolute inset-0 border-2 border-primary rounded pointer-events-none" />
           <div
-            onMouseDown={handleResize}
-            className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-primary rounded-sm cursor-se-resize z-10"
+            onPointerDown={(event) => begin(event, true)}
+            className="absolute -bottom-1.5 -right-1.5 size-5 touch-none bg-primary rounded-sm cursor-se-resize z-10"
           />
           <div className="absolute -top-9 left-0 flex gap-1 bg-card border border-border rounded-lg p-0.5 shadow-sm">
             <button
               onClick={(e) => { e.stopPropagation(); onUpdate({ locked: !element.locked }); }}
+              aria-label={element.locked ? "Deblochează elementul" : "Blochează elementul"}
               className={`p-1 rounded hover:bg-muted/50 ${element.locked ? "text-primary" : "text-muted-foreground"}`}
             >
               <Lock size={12} />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onDelete(); }}
+              aria-label="Șterge elementul"
               className="p-1 rounded hover:bg-destructive/10 text-destructive"
             >
               <Trash2 size={12} />

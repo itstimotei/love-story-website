@@ -1,5 +1,5 @@
 import { StudioScreen } from "@/types/studio";
-import { Plus, Trash2, GripVertical, Copy } from "lucide-react";
+import { Plus, Trash2, Copy } from "lucide-react";
 
 interface Props {
   screens: StudioScreen[];
@@ -8,10 +8,9 @@ interface Props {
   onAddScreen: () => void;
   onDeleteScreen: (id: string) => void;
   onDuplicateScreen: (id: string) => void;
-  onRenameScreen: (id: string, name: string) => void;
 }
 
-const ScreenManager = ({ screens, activeScreenId, onSelectScreen, onAddScreen, onDeleteScreen, onDuplicateScreen, onRenameScreen }: Props) => {
+const ScreenManager = ({ screens, activeScreenId, onSelectScreen, onAddScreen, onDeleteScreen, onDuplicateScreen }: Props) => {
   const sorted = [...screens].sort((a, b) => a.order - b.order);
 
   return (
@@ -20,28 +19,30 @@ const ScreenManager = ({ screens, activeScreenId, onSelectScreen, onAddScreen, o
         {sorted.map((screen) => (
           <div
             key={screen.id}
-            onClick={() => onSelectScreen(screen.id)}
             className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
               screen.id === activeScreenId
                 ? "bg-primary/10 text-primary border border-primary/30"
                 : "bg-muted/30 text-muted-foreground hover:bg-muted/50 border border-transparent"
             }`}
           >
-            <span className="max-w-20 truncate">{screen.name}</span>
-            <div className="hidden group-hover:flex items-center gap-0.5 ml-1">
+            <button type="button" aria-pressed={screen.id === activeScreenId}
+              onClick={() => onSelectScreen(screen.id)} className="max-w-24 truncate py-1">{screen.name}</button>
+            <div className="flex items-center gap-0.5 ml-1">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   onDuplicateScreen(screen.id);
                 }}
-                className="p-0.5 hover:text-primary"
+                aria-label={`Duplică ${screen.name}`}
+                className="p-1 hover:text-primary"
               >
                 <Copy size={10} />
               </button>
               {screens.length > 1 && (
                 <button
                   onClick={(e) => { e.stopPropagation(); onDeleteScreen(screen.id); }}
-                  className="p-0.5 hover:text-destructive"
+                  aria-label={`Șterge ${screen.name}`}
+                  className="p-1 hover:text-destructive"
                 >
                   <Trash2 size={10} />
                 </button>
