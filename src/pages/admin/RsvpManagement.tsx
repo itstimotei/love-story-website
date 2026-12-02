@@ -39,7 +39,8 @@ const RsvpManagement = () => {
 
   const filtered = responses.filter((r) => {
     if (filter !== "all" && r.attendance !== filter) return false;
-    if (search && !r.full_name.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !r.full_name.toLowerCase().includes(search.toLowerCase()))
+      return false;
     return true;
   });
 
