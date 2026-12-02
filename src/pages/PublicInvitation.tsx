@@ -230,7 +230,8 @@ const LocationsSection = ({ s, t }: any) => (
             <div className="flex items-center gap-1.5 text-xs font-sans mb-4" style={{ color: t.mutedColor }}><Clock size={12} /> {loc.time}</div>
             <a href={loc.mapsLink} target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm tracking-wide mb-2"
-              style={{ backgroundColor: t.primaryColor, color: t.cardColor }}>
+              style={{ backgroundColor: t.primaryColor, color: t.cardColor }}
+            >
               <MapPin size={16} /> VEZI PE HARTĂ
             </a>
             <a href={loc.wazeLink} target="_blank" rel="noopener noreferrer"
