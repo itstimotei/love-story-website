@@ -16,7 +16,9 @@ const SectionEditor = ({ section, onUpdate, groomName, brideName }: SectionEdito
   return (
     <div className="max-w-lg">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="font-serif text-xl text-card-foreground">{SECTION_LABELS[section.type]}</h3>
+        <h3 className="font-serif text-xl text-card-foreground">
+          {SECTION_LABELS[section.type]}
+        </h3>
         <button
           onClick={() => onUpdate({ enabled: !section.enabled })}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans border transition-colors ${
