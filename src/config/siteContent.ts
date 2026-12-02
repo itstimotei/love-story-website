@@ -9,7 +9,8 @@ export const siteContent = {
   hero: {
     subtitle: "SAVE THE DATE",
     couplePhoto: "/placeholder.svg",
-    quote: "Cu dragoste vă invităm să ne fiți alături în cea mai frumoasă zi din viața noastră…",
+    quote:
+      "Cu dragoste vă invităm să ne fiți alături în cea mai frumoasă zi din viața noastră…",
   },
 
   // ─── Gallery ───
