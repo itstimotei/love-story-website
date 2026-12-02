@@ -10,7 +10,8 @@ interface Props {
 const ElementLibrary = ({ onAddElement }: Props) => {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ Text: true, Media: true, Layout: true, Wedding: true, Interactive: true });
 
-  const toggle = (cat: string) => setExpanded((p) => ({ ...p, [cat]: !p[cat] }));
+  const toggle = (cat: string) =>
+    setExpanded((p) => ({ ...p, [cat]: !p[cat] }));
 
   const getIcon = (iconName: string) => {
     const Icon = (Icons as any)[iconName];
