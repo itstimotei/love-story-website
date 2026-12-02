@@ -51,7 +51,9 @@ const Dashboard = () => {
 
   return (
     <div>
-      <h2 className="font-serif text-2xl text-card-foreground mb-6">Dashboard</h2>
+      <h2 className="font-serif text-2xl text-card-foreground mb-6">
+        Dashboard
+      </h2>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {cards.map((card) => (
