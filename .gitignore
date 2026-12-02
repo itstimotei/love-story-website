@@ -12,6 +12,41 @@ dist
 dist-ssr
 *.local
 
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Local Supabase state, database backups and guest exports
+supabase/.branches/
+supabase/.temp/
+supabase/.env*
+!supabase/.env.example
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+rsvp-export-*.csv
+/backups/
+/exports/
+
+# Local originals of invitation photos and documents
+/private/
+
+# Browser test artifacts can contain form data
+/playwright-report/
+/test-results/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
