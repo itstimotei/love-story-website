@@ -22,7 +22,10 @@ const AdminLayout = () => {
   return (
     <div className="min-h-screen flex bg-background">
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-background/60 backdrop-blur-sm z-30 md:hidden" onClick={() => setSidebarOpen(false)} />
+        <div
+          className="fixed inset-0 bg-background/60 backdrop-blur-sm z-30 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
       )}
 
       <aside
