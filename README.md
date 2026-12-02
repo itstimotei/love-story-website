@@ -48,7 +48,7 @@ npm run build
 npm run preview
 ```
 
-Deploy `dist/` to a static host. Set the two Vite variables in the build environment and configure SPA fallback to `index.html` so direct visits and reloads work on routes such as `/invite/:slug`. Configure your Supabase Auth site URL for the deployed domain.
+Deploy `dist/` to a static host, including the generated `third-party-licenses.md`. Set the two Vite variables in the build environment and configure SPA fallback to `index.html` so direct visits and reloads work on routes such as `/invite/:slug`. Configure your Supabase Auth site URL for the deployed domain.
 
 Deploy the SQL migrations and frontend together. The public route in this version calls `get_public_invitation`, which is introduced in the migration that makes direct invitation reads owner-only. Existing links keep their slugs. If an earlier deployment stored a Sheets URL in an invitation, create a fresh Apps Script deployment URL and save it from the RSVP settings screen. Old URLs may have been readable before migration.
 
