@@ -1,5 +1,3 @@
 # README preview media
 
-Save a screenshot as `docs/preview.png` or a short walkthrough as `docs/preview.gif`. Use a sample invitation with fictional names and guest details. In the root README, replace the envelope image source with your chosen file and update the alt text to describe what it shows.
-
-Keep whichever preview link matches the file you added.
+`preview.gif` shows the Midnight Elegance invitation as rendered by WeddingStudio with fictional event details. To replace it, save a new GIF at the same path or add `docs/preview.png` and update the image source and alt text in the root README.

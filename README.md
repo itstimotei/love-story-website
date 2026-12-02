@@ -15,10 +15,10 @@
 ## Preview
 
 <p align="center">
-  <img src="public/placeholder.svg" width="160" alt="An envelope illustration reserved for the WeddingStudio preview" />
+  <img src="docs/preview.gif" width="720" alt="A walkthrough of the Midnight Elegance invitation, from the couple’s names and countdown to the RSVP form" />
 </p>
 
-Add a [screenshot](docs/preview.png) or [walkthrough GIF](docs/preview.gif) to `docs/` and swap the envelope above for your preview. [Preview notes](docs/README.md)
+The preview shows WeddingStudio’s Midnight Elegance template with fictional event details. [Preview notes](docs/README.md)
 
 ## About
 
