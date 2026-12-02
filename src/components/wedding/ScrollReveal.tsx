@@ -7,7 +7,11 @@ interface ScrollRevealProps {
   delay?: number;
 }
 
-const ScrollReveal = ({ children, className = "", delay = 0 }: ScrollRevealProps) => (
+const ScrollReveal = ({
+  children,
+  className = "",
+  delay = 0,
+}: ScrollRevealProps) => (
   <motion.div
     initial={{ opacity: 0, y: 30 }}
     whileInView={{ opacity: 1, y: 0 }}
