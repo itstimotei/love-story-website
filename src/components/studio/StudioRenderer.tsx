@@ -37,7 +37,7 @@ const ScreenRenderer = ({ screen, template, invitationId }: { screen: StudioScre
       }}
     >
       {screen.elements
-        .filter(el => el.visible)
+        .filter((el) => el.visible)
         .sort((a, b) => a.zIndex - b.zIndex)
         .map(el => (
           <ElementRenderer key={el.id} element={el} template={template} invitationId={invitationId} />
