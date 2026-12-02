@@ -36,10 +36,8 @@ const PublicInvitation = () => {
     if (!slug) return;
     const load = async () => {
       const { data } = await supabase
-        .from("invitations")
-        .select("id, content")
-        .eq("slug", slug)
-        .single();
+        .rpc("get_public_invitation", { invitation_slug: slug })
+        .maybeSingle();
       if (data) {
         setInvitationId(data.id);
         const raw = data.content;

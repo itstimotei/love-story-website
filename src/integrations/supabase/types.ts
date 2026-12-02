@@ -50,6 +50,18 @@ export type Database = {
         }
         Relationships: []
       }
+      invitation_integrations: {
+        Row: { invitation_id: string; rsvp_webhook_url: string }
+        Insert: { invitation_id: string; rsvp_webhook_url: string }
+        Update: { invitation_id?: string; rsvp_webhook_url?: string }
+        Relationships: [{
+          foreignKeyName: "invitation_integrations_invitation_id_fkey"
+          columns: ["invitation_id"]
+          isOneToOne: true
+          referencedRelation: "invitations"
+          referencedColumns: ["id"]
+        }]
+      }
       rsvp_responses: {
         Row: {
           adults: number
@@ -102,7 +114,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_public_invitation: {
+        Args: { invitation_slug: string }
+        Returns: { id: string; content: Json }[]
+      }
     }
     Enums: {
       [_ in never]: never

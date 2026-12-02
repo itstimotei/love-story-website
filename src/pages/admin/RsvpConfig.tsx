@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Check, Copy, ExternalLink, FileSpreadsheet, Code2, Rocket, Link2, ChevronDown, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Json } from "@/integrations/supabase/types";
 
 const APPS_SCRIPT_CODE = `const SHEET_NAME = "RSVP_CLEAN";
 
@@ -111,24 +110,49 @@ const RsvpConfig = () => {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<"success" | "error" | null>(null);
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success("Copiat în clipboard!");
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    setWebhookUrl("");
+    void supabase.from("invitation_integrations").select("rsvp_webhook_url")
+      .eq("invitation_id", id).maybeSingle().then(({ data, error }) => {
+        if (!active) return;
+        if (error) toast.error("Configurația nu a putut fi încărcată.");
+        else if (data) setWebhookUrl(data.rsvp_webhook_url);
+      });
+    return () => { active = false; };
+  }, [id]);
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Copiat în clipboard!");
+    } catch {
+      toast.error("Textul nu a putut fi copiat.");
+    }
   };
 
   const saveWebhookUrl = async () => {
     if (!id || !webhookUrl.trim()) return;
     setSaving(true);
-
-    // Save webhook URL in invitation content
-    const { data: inv } = await supabase.from("invitations").select("content").eq("id", id).single();
-    if (inv) {
-      const content = (inv.content as Record<string, any>) || {};
-      content.rsvpWebhookUrl = webhookUrl.trim();
-      await supabase.from("invitations").update({ content: content as Json }).eq("id", id);
+    try {
+      const url = new URL(webhookUrl.trim());
+      if (url.protocol !== "https:" || url.hostname !== "script.google.com"
+        || !/^\/macros\/s\/[^/]+\/exec$/.test(url.pathname)) {
+        toast.error("Introdu URL-ul HTTPS al aplicației Google Apps Script.");
+        return;
+      }
+      const { error } = await supabase.from("invitation_integrations").upsert({
+        invitation_id: id,
+        rsvp_webhook_url: url.href,
+      });
+      if (error) throw error;
       toast.success("URL-ul webhook a fost salvat!");
+    } catch {
+      toast.error("URL-ul webhook nu a putut fi salvat.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   const testWebhook = async () => {
@@ -139,9 +163,9 @@ const RsvpConfig = () => {
     setTesting(true);
     setTestResult(null);
     try {
-      const res = await fetch(webhookUrl.trim(), {
+      await fetch(webhookUrl.trim(), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
         body: JSON.stringify({
           fullName: "Test WeddingStudio",
           attending: "YES",
@@ -289,7 +313,7 @@ const RsvpConfig = () => {
           </div>
           {testResult === "success" && (
             <div className="flex items-center gap-2 text-sm text-green-400 bg-green-400/10 px-4 py-2 rounded-lg">
-              <Check size={16} /> Test trimis cu succes! Verifică spreadsheet-ul.
+              <Check size={16} /> Cerere de test trimisă. Verifică dacă a apărut în foaia de calcul.
             </div>
           )}
           {testResult === "error" && (
