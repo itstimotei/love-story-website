@@ -30,7 +30,10 @@ const ScreenManager = ({ screens, activeScreenId, onSelectScreen, onAddScreen, o
             <span className="max-w-20 truncate">{screen.name}</span>
             <div className="hidden group-hover:flex items-center gap-0.5 ml-1">
               <button
-                onClick={(e) => { e.stopPropagation(); onDuplicateScreen(screen.id); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDuplicateScreen(screen.id);
+                }}
                 className="p-0.5 hover:text-primary"
               >
                 <Copy size={10} />
