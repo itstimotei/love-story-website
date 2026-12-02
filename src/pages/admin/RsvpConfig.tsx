@@ -11,17 +11,7 @@ const SECRET_TOKEN = "";
 const HEADERS = ["timestamp", "fullName", "attending", "phone", "message", "adults", "children", "source"];
 
 function doGet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const names = ss.getSheets().map(s => s.getName());
-  return ContentService
-    .createTextOutput(JSON.stringify({
-      ok: true,
-      message: "RSVP endpoint is running",
-      writingToSheet: SHEET_NAME,
-      availableSheets: names,
-      activeSpreadsheetId: ss.getId()
-    }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return jsonResponse({ ok: true }, 200);
 }
 
 function doPost(e) {
@@ -43,12 +33,7 @@ function doPost(e) {
     let sheet = ss.getSheetByName(SHEET_NAME);
     if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
 
-    sheet.showColumns(1, HEADERS.length);
-
-    const rowsToFix = Math.max(sheet.getLastRow() + 10, 50);
-    sheet.getRange(1, 1, rowsToFix, HEADERS.length).breakApart();
-
-    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
 
     const timestamp = new Date();
     const fullName = safeStr(data.fullName);
@@ -67,15 +52,10 @@ function doPost(e) {
 
     const row = [timestamp, fullName, attending, phone, message, adults, children, source];
 
-    const nextRow = Math.max(sheet.getLastRow() + 1, 2);
-
-    sheet.getRange(nextRow, 1, 1, HEADERS.length).breakApart();
-
-    sheet.getRange(nextRow, 1, 1, row.length).setValues([row]);
-
-    return jsonResponse({ ok: true, writingToSheet: SHEET_NAME, row: nextRow }, 200);
-  } catch (err) {
-    return jsonResponse({ ok: false, error: String(err) }, 500);
+    sheet.appendRow(row);
+    return jsonResponse({ ok: true }, 200);
+  } catch {
+    return jsonResponse({ ok: false, error: "Unable to write response" }, 500);
   } finally {
     lock.releaseLock();
   }
@@ -83,7 +63,8 @@ function doPost(e) {
 
 function safeStr(v) {
   if (v === null || v === undefined) return "";
-  return String(v).trim();
+  const text = String(v).trim();
+  return /^[=+@-]/.test(text) ? "'" + text : text;
 }
 
 function toInt(v, fallback) {
@@ -101,6 +82,17 @@ function jsonResponse(obj, code) {
 
 const REQUIRED_HEADERS =
   "timestamp  fullName  attending  phone  message  adults  children  source";
+
+function googleScriptUrl(value: string) {
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol === "https:" && url.hostname === "script.google.com"
+      && !url.port && !url.username && !url.password
+      && /^\/macros\/s\/[^/]+\/exec$/.test(url.pathname)) return url.href;
+  } catch {
+    return undefined;
+  }
+}
 
 const RsvpConfig = () => {
   const { id } = useParams<{ id: string }>();
@@ -136,15 +128,14 @@ const RsvpConfig = () => {
     if (!id || !webhookUrl.trim()) return;
     setSaving(true);
     try {
-      const url = new URL(webhookUrl.trim());
-      if (url.protocol !== "https:" || url.hostname !== "script.google.com"
-        || !/^\/macros\/s\/[^/]+\/exec$/.test(url.pathname)) {
+      const url = googleScriptUrl(webhookUrl);
+      if (!url) {
         toast.error("Introdu URL-ul HTTPS al aplicației Google Apps Script.");
         return;
       }
       const { error } = await supabase.from("invitation_integrations").upsert({
         invitation_id: id,
-        rsvp_webhook_url: url.href,
+        rsvp_webhook_url: url,
       });
       if (error) throw error;
       toast.success("URL-ul webhook a fost salvat!");
@@ -156,14 +147,15 @@ const RsvpConfig = () => {
   };
 
   const testWebhook = async () => {
-    if (!webhookUrl.trim()) {
-      toast.error("Introdu URL-ul webhook mai întâi");
+    const url = googleScriptUrl(webhookUrl);
+    if (!url) {
+      toast.error("Introdu URL-ul HTTPS al aplicației Google Apps Script.");
       return;
     }
     setTesting(true);
     setTestResult(null);
     try {
-      await fetch(webhookUrl.trim(), {
+      await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=UTF-8" },
         body: JSON.stringify({
