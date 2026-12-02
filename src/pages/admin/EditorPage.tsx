@@ -13,7 +13,9 @@ const EditorPage = () => {
   const [content, setContent] = useState<InvitationContent | null>(null);
   const [invitation, setInvitation] = useState<any>(null);
   const [selectedSection, setSelectedSection] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"sections" | "theme" | "settings">("sections");
+  const [activeTab, setActiveTab] = useState<"sections" | "theme" | "settings">(
+    "sections",
+  );
   const [saving, setSaving] = useState(false);
   const [slug, setSlug] = useState("");
   const [title, setTitle] = useState("");
