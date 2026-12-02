@@ -8,38 +8,29 @@ const Dashboard = () => {
   const { user } = useAuth();
   const [stats, setStats] = useState({ invitations: 0, totalRsvp: 0, confirmed: 0, declined: 0 });
 
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+
   useEffect(() => {
     if (!user) return;
-    const load = async () => {
-      const { count: invCount } = await supabase
-        .from("invitations")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", user.id);
-
-      const { data: invitations } = await supabase
-        .from("invitations")
-        .select("id")
-        .eq("user_id", user.id);
-
-      if (!invitations?.length) {
-        setStats({ invitations: invCount || 0, totalRsvp: 0, confirmed: 0, declined: 0 });
+    let active = true;
+    setStatus("loading");
+    const count = { count: "exact", head: true } as const;
+    void Promise.all([
+      supabase.from("invitations").select("id", count).eq("user_id", user.id).eq("is_template", false),
+      supabase.from("rsvp_responses").select("id", count).eq("attendance", "yes"),
+      supabase.from("rsvp_responses").select("id", count).eq("attendance", "no"),
+    ]).then(([invitations, yes, no]) => {
+      if (!active) return;
+      if (invitations.error || yes.error || no.error) {
+        setStatus("error");
         return;
       }
-
-      const ids = invitations.map((i) => i.id);
-      const { data: rsvps } = await supabase
-        .from("rsvp_responses")
-        .select("attendance")
-        .in("invitation_id", ids);
-
-      setStats({
-        invitations: invCount || 0,
-        totalRsvp: rsvps?.length || 0,
-        confirmed: rsvps?.filter((r) => r.attendance === "yes").length || 0,
-        declined: rsvps?.filter((r) => r.attendance === "no").length || 0,
-      });
-    };
-    load();
+      const confirmed = yes.count ?? 0;
+      const declined = no.count ?? 0;
+      setStats({ invitations: invitations.count ?? 0, totalRsvp: confirmed + declined, confirmed, declined });
+      setStatus("ready");
+    });
+    return () => { active = false; };
   }, [user]);
 
   const cards = [
@@ -55,19 +46,20 @@ const Dashboard = () => {
         Dashboard
       </h2>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      {status === "error" && <p role="alert" className="mb-4 text-sm text-destructive">Statisticile nu au putut fi încărcate.</p>}
+      <div aria-busy={status === "loading"} className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {cards.map((card) => (
           <div key={card.label} className="bg-card rounded-xl p-5 border border-border">
             <div className="flex items-center gap-2 mb-2">
               <card.icon size={18} className={card.color} />
               <span className="text-xs text-muted-foreground font-sans">{card.label}</span>
             </div>
-            <p className="text-2xl font-serif text-card-foreground">{card.value}</p>
+            <p className="text-2xl font-serif text-card-foreground">{status === "ready" ? card.value : "—"}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <Link
           to="/admin/invitations"
           className="px-5 py-2.5 bg-sage text-primary-foreground rounded-lg text-sm font-sans hover:opacity-90 transition-opacity"

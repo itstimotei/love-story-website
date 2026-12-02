@@ -53,14 +53,15 @@ const SectionEditor = ({ section, onUpdate }: SectionEditorProps) => {
                       photos[i] = e.target.value;
                       updateContent("photos", photos);
                     }}
-                    className="flex-1 px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
-                    placeholder={`Foto ${i + 1}`}
+                    className="min-w-0 flex-1 px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
+                    aria-label={`Foto ${i + 1}`} placeholder={`Foto ${i + 1}`}
                   />
                   <button
                     onClick={() => {
                       const photos = (section.content.photos ?? []).filter((_, idx) => idx !== i);
                       updateContent("photos", photos);
                     }}
+                    aria-label={`Șterge foto ${i + 1}`}
                     className="p-2 rounded-lg text-destructive hover:bg-destructive/10"
                   >
                     <Trash2 size={14} />
@@ -102,7 +103,7 @@ const SectionEditor = ({ section, onUpdate }: SectionEditorProps) => {
                         events[i] = { ...events[i], time: e.target.value };
                         updateContent("events", events);
                       }}
-                      placeholder="Ora"
+                      aria-label="Ora" placeholder="Ora"
                       className="w-20 px-2 py-1.5 rounded border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
                     />
                     <input
@@ -112,15 +113,15 @@ const SectionEditor = ({ section, onUpdate }: SectionEditorProps) => {
                         events[i] = { ...events[i], title: e.target.value };
                         updateContent("events", events);
                       }}
-                      placeholder="Titlu"
-                      className="flex-1 px-2 py-1.5 rounded border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
+                      aria-label="Titlul evenimentului" placeholder="Titlu"
+                      className="min-w-0 flex-1 px-2 py-1.5 rounded border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
                     />
                     <button
                       onClick={() => {
                         const events = (section.content.events ?? []).filter((_, idx) => idx !== i);
                         updateContent("events", events);
                       }}
-                      className="p-1 text-destructive"
+                      aria-label="Șterge evenimentul" className="p-1 text-destructive"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -132,11 +133,11 @@ const SectionEditor = ({ section, onUpdate }: SectionEditorProps) => {
                       events[i] = { ...events[i], description: e.target.value };
                       updateContent("events", events);
                     }}
-                    placeholder="Descriere"
+                    aria-label="Descrierea evenimentului" placeholder="Descriere"
                     className="w-full px-2 py-1.5 rounded border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
                   />
                   <select
-                    value={event.icon}
+                    aria-label="Simbolul evenimentului" value={event.icon}
                     onChange={(e) => {
                       const events = [...(section.content.events ?? [])];
                       events[i] = { ...events[i], icon: e.target.value };
@@ -173,7 +174,7 @@ const SectionEditor = ({ section, onUpdate }: SectionEditorProps) => {
                 {(section.content.swatches ?? []).map((color: string, i: number) => (
                   <div key={i} className="flex items-center gap-1">
                     <input
-                      type="color"
+                      type="color" aria-label={`Culoare ${i + 1}`}
                       value={color}
                       onChange={(e) => {
                         const swatches = [...(section.content.swatches ?? [])];
@@ -184,7 +185,7 @@ const SectionEditor = ({ section, onUpdate }: SectionEditorProps) => {
                     />
                     <button
                       onClick={() => updateContent("swatches", (section.content.swatches ?? []).filter((_, idx) => idx !== i))}
-                      className="text-destructive"
+                      aria-label="Șterge culoarea" className="text-destructive"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -241,26 +242,26 @@ const SectionEditor = ({ section, onUpdate }: SectionEditorProps) => {
 };
 
 const Field = ({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) => (
-  <div>
-    <label className="block text-xs text-muted-foreground mb-1.5">{label}</label>
+  <label className="block">
+    <span className="block text-xs text-muted-foreground mb-1.5">{label}</span>
     <input
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
       className="w-full px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
     />
-  </div>
+  </label>
 );
 
 const TextAreaField = ({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) => (
-  <div>
-    <label className="block text-xs text-muted-foreground mb-1.5">{label}</label>
+  <label className="block">
+    <span className="block text-xs text-muted-foreground mb-1.5">{label}</span>
     <textarea
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
       rows={3}
       className="w-full px-3 py-2 rounded-lg border border-border text-sm resize-none focus:outline-none focus:ring-1 focus:ring-sage"
     />
-  </div>
+  </label>
 );
 
 export default SectionEditor;

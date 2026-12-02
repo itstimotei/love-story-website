@@ -6,12 +6,12 @@ import { toast } from "sonner";
 import { ArrowLeft, Eye, Save, GripVertical, EyeOff, ChevronRight } from "lucide-react";
 import SectionEditor from "@/components/admin/SectionEditor";
 import ThemeEditor from "@/components/admin/ThemeEditor";
-import type { Json, Tables } from "@/integrations/supabase/types";
+import type { Json } from "@/integrations/supabase/types";
 
 const EditorPage = () => {
   const { id } = useParams<{ id: string }>();
   const [content, setContent] = useState<InvitationContent | null>(null);
-  const [invitation, setInvitation] = useState<Tables<"invitations">>(null);
+  const [loadError, setLoadError] = useState(false);
   const [selectedSection, setSelectedSection] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"sections" | "theme" | "settings">(
     "sections",
@@ -22,22 +22,23 @@ const EditorPage = () => {
 
   useEffect(() => {
     if (!id) return;
-    const load = async () => {
-      const { data } = await supabase.from("invitations").select("*").eq("id", id).single();
-      if (data) {
-        setInvitation(data);
-        setSlug(data.slug);
-        setTitle(data.title);
-        const c = data.content as unknown as InvitationContent;
-        // Ensure valid content structure
-        if (c && c.sections) {
-          setContent(c);
-        } else {
-          setContent(DEFAULT_INVITATION_CONTENT);
-        }
+    let active = true;
+    setContent(null);
+    setLoadError(false);
+    void supabase.from("invitations").select("*").eq("id", id).single().then(({ data, error }) => {
+      if (!active) return;
+      if (error || !data) {
+        setLoadError(true);
+        return;
       }
-    };
-    load();
+      setSlug(data.slug);
+      setTitle(data.title);
+      const saved = data.content as unknown as InvitationContent;
+      setContent(Array.isArray(saved?.sections)
+        ? { ...saved, theme: { ...DEFAULT_INVITATION_CONTENT.theme, ...saved.theme } }
+        : DEFAULT_INVITATION_CONTENT);
+    });
+    return () => { active = false; };
   }, [id]);
 
   const updateContent = useCallback((updater: (prev: InvitationContent) => InvitationContent) => {
@@ -53,11 +54,15 @@ const EditorPage = () => {
 
   const save = async () => {
     if (!id || !content) return;
+    if (!title.trim() || !slug) {
+      toast.error("Completează titlul și adresa invitației.");
+      return;
+    }
     setSaving(true);
     const { error } = await supabase
       .from("invitations")
       .update({
-        title,
+        title: title.trim(),
         slug,
         content: content as unknown as Json,
       })
@@ -71,6 +76,8 @@ const EditorPage = () => {
     setSaving(false);
   };
 
+  if (loadError) return <p role="alert" className="p-4 text-destructive">Invitația nu a putut fi încărcată.</p>;
+
   if (!content) {
     return <p className="text-muted-foreground text-sm p-4">Se încarcă...</p>;
   }
@@ -79,19 +86,20 @@ const EditorPage = () => {
   const selectedSectionData = content.sections.find((s) => s.id === selectedSection);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-3.5rem)]">
+    <div className="flex flex-col lg:h-[calc(100dvh-6rem)]">
       {/* Top bar */}
-      <div className="flex items-center gap-3 p-3 border-b border-border bg-card shrink-0">
-        <Link to="/admin/invitations" className="p-1.5 rounded-lg hover:bg-muted/50 text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-3 p-3 border-b border-border bg-card shrink-0">
+        <Link to="/admin/invitations" aria-label="Înapoi la invitații" className="p-1.5 rounded-lg hover:bg-muted/50 text-muted-foreground">
           <ArrowLeft size={18} />
         </Link>
         <input
+          aria-label="Titlul invitației"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="font-serif text-lg text-card-foreground bg-transparent border-none focus:outline-none flex-1"
+          className="font-serif text-lg text-card-foreground bg-transparent border-none focus:outline-none flex-1 min-w-[8rem]"
         />
         <a
-          href={`/invite/${slug}`}
+          href={`/invite/${encodeURIComponent(slug)}`}
           target="_blank"
           rel="noopener"
           className="flex items-center gap-1.5 px-3 py-2 border border-border rounded-lg text-sm text-muted-foreground hover:bg-muted/50"
@@ -108,15 +116,16 @@ const EditorPage = () => {
       </div>
 
       {/* Editor body */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 flex-col lg:flex-row lg:overflow-hidden">
         {/* Left panel - Section list */}
-        <div className="w-72 border-r border-border bg-card overflow-y-auto shrink-0 hidden md:flex flex-col">
+        <div className="w-full lg:w-72 lg:border-r border-border bg-card lg:overflow-y-auto shrink-0 flex flex-col">
           {/* Tabs */}
           <div className="flex border-b border-border">
             {(["sections", "theme", "settings"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => { setActiveTab(tab); setSelectedSection(null); }}
+                aria-pressed={activeTab === tab}
                 className={`flex-1 py-2.5 text-xs font-sans tracking-wide transition-colors ${
                   activeTab === tab ? "text-sage border-b-2 border-sage" : "text-muted-foreground"
                 }`}
@@ -133,6 +142,7 @@ const EditorPage = () => {
                   <button
                     key={section.id}
                     onClick={() => setSelectedSection(section.id)}
+                    aria-pressed={selectedSection === section.id}
                     className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-sans transition-colors text-left ${
                       selectedSection === section.id
                         ? "bg-sage/10 text-sage"
@@ -160,7 +170,7 @@ const EditorPage = () => {
                 <div>
                   <label className="block text-xs text-muted-foreground mb-1.5">Nume mire</label>
                   <input
-                    value={content.groomName}
+                    aria-label="Nume mire" value={content.groomName}
                     onChange={(e) => updateContent((prev) => ({ ...prev, groomName: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
                   />
@@ -168,7 +178,7 @@ const EditorPage = () => {
                 <div>
                   <label className="block text-xs text-muted-foreground mb-1.5">Nume mireasă</label>
                   <input
-                    value={content.brideName}
+                    aria-label="Nume mireasă" value={content.brideName}
                     onChange={(e) => updateContent((prev) => ({ ...prev, brideName: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
                   />
@@ -176,7 +186,7 @@ const EditorPage = () => {
                 <div>
                   <label className="block text-xs text-muted-foreground mb-1.5">Data eveniment</label>
                   <input
-                    value={content.weddingDate}
+                    aria-label="Data evenimentului" value={content.weddingDate}
                     onChange={(e) => updateContent((prev) => ({ ...prev, weddingDate: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
                   />
@@ -184,7 +194,7 @@ const EditorPage = () => {
                 <div>
                   <label className="block text-xs text-muted-foreground mb-1.5">Data afișată</label>
                   <input
-                    value={content.weddingDateDisplay}
+                    aria-label="Data afișată" value={content.weddingDateDisplay}
                     onChange={(e) => updateContent((prev) => ({ ...prev, weddingDateDisplay: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
                   />
@@ -194,7 +204,7 @@ const EditorPage = () => {
                   <div className="flex items-center gap-1">
                     <span className="text-xs text-muted-foreground">/invite/</span>
                     <input
-                      value={slug}
+                      aria-label="Adresă invitație" value={slug}
                       onChange={(e) => setSlug(e.target.value.replace(/[^a-z0-9-]/g, ""))}
                       className="flex-1 px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-1 focus:ring-sage"
                     />
@@ -215,7 +225,7 @@ const EditorPage = () => {
           ) : (
             <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
               {activeTab === "sections"
-                ? "Selectează o secțiune din stânga pentru a o edita"
+                ? "Selectează o secțiune pentru a o edita"
                 : ""}
             </div>
           )}
