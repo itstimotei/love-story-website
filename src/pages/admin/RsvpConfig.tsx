@@ -100,7 +100,8 @@ function jsonResponse(obj, code) {
     .setMimeType(ContentService.MimeType.JSON);
 }`;
 
-const REQUIRED_HEADERS = "timestamp  fullName  attending  phone  message  adults  children  source";
+const REQUIRED_HEADERS =
+  "timestamp  fullName  attending  phone  message  adults  children  source";
 
 const RsvpConfig = () => {
   const { id } = useParams<{ id: string }>();
