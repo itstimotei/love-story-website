@@ -88,7 +88,8 @@ const Templates = () => {
         <div>
           <h2 className="font-display text-2xl font-bold text-foreground mb-1">Template-uri</h2>
           <p className="text-sm text-muted-foreground">
-            Alege un design predefinit sau creează-ți propriul template de la zero.
+            Alege un design predefinit sau creează-ți propriul template de la
+            zero.
           </p>
         </div>
         <button
