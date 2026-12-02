@@ -14,7 +14,9 @@ const Footer = () => {
         <p className="font-script text-4xl text-sage mb-3">{footer.topText}</p>
       </ScrollReveal>
       <ScrollReveal delay={0.1}>
-        <p className="font-sans text-sm text-muted-foreground mb-2">{footer.message}</p>
+        <p className="font-sans text-sm text-muted-foreground mb-2">
+          {footer.message}
+        </p>
       </ScrollReveal>
       <ScrollReveal delay={0.2}>
         <h2 className="font-serif text-3xl tracking-wide text-card-foreground">
