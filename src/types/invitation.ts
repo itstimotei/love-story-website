@@ -51,7 +51,8 @@ export const DEFAULT_SECTIONS: InvitationSection[] = [
     content: {
       subtitle: "SAVE THE DATE",
       couplePhoto: "/placeholder.svg",
-      quote: "Cu dragoste vă invităm să ne fiți alături în cea mai frumoasă zi din viața noastră…",
+      quote:
+        "Cu dragoste vă invităm să ne fiți alături în cea mai frumoasă zi din viața noastră…",
     },
     style: {},
   },
