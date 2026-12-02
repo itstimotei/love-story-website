@@ -1,5 +1,6 @@
+import { safeHref } from "@/lib/safeHref";
 import { StudioTemplate, StudioScreen, StudioElement, StudioElementContent, StudioElementStyle } from "@/types/studio";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +13,7 @@ interface Props {
 const StudioRenderer = ({ template, invitationId }: Props) => {
   return (
     <div className="min-h-screen flex flex-col items-center">
-      {template.screens
+      {[...template.screens]
         .sort((a, b) => a.order - b.order)
         .map((screen) => (
           <ScreenRenderer key={screen.id} screen={screen} template={template} invitationId={invitationId} />
@@ -22,26 +23,40 @@ const StudioRenderer = ({ template, invitationId }: Props) => {
 };
 
 const ScreenRenderer = ({ screen, template, invitationId }: { screen: StudioScreen; template: StudioTemplate; invitationId: string | null }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const width = Math.max(1, screen.width || 400);
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setScale(Math.min(1, entry.contentRect.width / width));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [width]);
+
   const maxBottom = screen.elements.length > 0
     ? Math.max(...screen.elements.map(el => el.y + el.height))
     : screen.height;
   const height = Math.max(screen.height, maxBottom + 40);
 
   return (
-    <div
-      className="relative w-full overflow-hidden"
-      style={{
-        maxWidth: screen.width,
-        minHeight: height,
+    <div ref={containerRef} className="w-full overflow-hidden" style={{ maxWidth: width, height: height * scale }}>
+      <div className="relative" style={{
+        width,
+        height,
         backgroundColor: screen.backgroundColor,
-      }}
-    >
+        transform: `scale(${scale})`,
+        transformOrigin: "top left",
+      }}>
       {screen.elements
         .filter((el) => el.visible)
         .sort((a, b) => a.zIndex - b.zIndex)
         .map(el => (
           <ElementRenderer key={el.id} element={el} template={template} invitationId={invitationId} />
         ))}
+      </div>
     </div>
   );
 };
@@ -92,11 +107,11 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
         return <div style={{ ...baseText, fontFamily: `'${template.globalStyles.fontScript}', cursive` }} className="overflow-hidden">{content.text}</div>;
 
       case "image":
-        return <img src={content.src} alt={content.alt || ""} className="w-full h-full" style={{ objectFit: s.objectFit || "cover", borderRadius: s.borderRadius }} draggable={false} />;
+        return <img src={content.src} alt={content.alt || ""} loading="lazy" decoding="async" className="w-full h-full" style={{ objectFit: s.objectFit || "cover", borderRadius: s.borderRadius }} draggable={false} />;
 
       case "button":
         return (
-          <a href={content.link || "#"} className="flex items-center justify-center w-full h-full cursor-pointer hover:opacity-90 transition-opacity"
+          <a href={safeHref(content.link)} className="flex items-center justify-center w-full h-full cursor-pointer hover:opacity-90 transition-opacity"
             style={{ backgroundColor: s.backgroundColor, borderRadius: s.borderRadius, color: s.color || "#fff", fontSize: s.fontSize, fontWeight: s.fontWeight }}>
             {content.text}
           </a>
@@ -137,8 +152,8 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
             <div className="text-base font-semibold mb-1">{content.name}</div>
             <div className="text-xs opacity-60">{content.address}</div>
             <div className="text-xs mt-1" style={{ color: template.globalStyles.primaryColor }}>{content.time}</div>
-            {content.mapsLink && (
-              <a href={content.mapsLink} target="_blank" rel="noopener noreferrer" className="inline-block mt-3 text-xs underline opacity-70 hover:opacity-100">
+            {safeHref(content.mapsLink) && (
+              <a href={safeHref(content.mapsLink)} target="_blank" rel="noopener noreferrer" className="inline-block mt-3 text-xs underline opacity-70 hover:opacity-100">
                 Deschide în Maps →
               </a>
             )}
@@ -211,7 +226,7 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
       case "heroSection":
         return (
           <div className="w-full h-full relative overflow-hidden" style={{ borderRadius: s.borderRadius }}>
-            <img src={content.backgroundImage} className="absolute inset-0 w-full h-full object-cover opacity-30" draggable={false} />
+            <img src={content.backgroundImage} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-30" draggable={false} />
             <div className="relative z-10 flex flex-col items-center justify-center h-full p-4">
               <div className="text-2xl font-bold mb-1">{content.title}</div>
               <div className="text-sm opacity-60">{content.subtitle}</div>
@@ -221,7 +236,7 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
 
       case "whatsappButton":
         return (
-          <a href={`https://wa.me/${content.phone}?text=${encodeURIComponent(content.message || "")}`} target="_blank" rel="noopener"
+          <a href={`https://wa.me/${(content.phone ?? "").replace(/\D/g, "")}?text=${encodeURIComponent(content.message || "")}`} target="_blank" rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 w-full h-full hover:opacity-90 transition-opacity"
             style={{ backgroundColor: s.backgroundColor, color: s.color, borderRadius: s.borderRadius, fontSize: s.fontSize }}>
             💬 WhatsApp
@@ -232,7 +247,7 @@ const ElementRenderer = ({ element, template, invitationId }: { element: StudioE
         return (
           <div className="flex items-center justify-center gap-3 w-full h-full">
             {(content.links || []).map((l, i) => (
-              <a key={i} href={l.url || "#"} target="_blank" rel="noopener" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs text-white/60 hover:bg-white/20 transition-colors">
+              <a key={i} href={safeHref(l.url)} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs text-white/60 hover:bg-white/20 transition-colors">
                 {l.platform?.charAt(0).toUpperCase()}
               </a>
             ))}
@@ -346,15 +361,14 @@ const RsvpFormElement = ({ content, style: s, invitationId, primaryColor }: { co
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !attendance || !phone.trim()) {
+    if (!invitationId || !fullName.trim() || !attendance || !phone.trim()) {
       toast.error("Completează toate câmpurile obligatorii.");
       return;
     }
 
     setSubmitting(true);
 
-    // Save to database if invitationId exists
-    if (invitationId) {
+    {
       const { error } = await supabase.from("rsvp_responses").insert({
         invitation_id: invitationId,
         full_name: fullName.trim(),
@@ -375,7 +389,7 @@ const RsvpFormElement = ({ content, style: s, invitationId, primaryColor }: { co
   if (submitted) {
     return (
       <div style={{ padding: s.padding, backgroundColor: s.backgroundColor, borderRadius: s.borderRadius, width: "100%", height: "100%", color: s.color || "#F0F4FF" }}
-        className="flex flex-col items-center justify-center">
+        role="status" className="flex flex-col items-center justify-center">
         <div className="text-2xl mb-2">✓</div>
         <div className="text-base font-semibold">Mulțumim!</div>
         <div className="text-xs opacity-60 mt-1">Am primit răspunsul tău.</div>
@@ -392,18 +406,18 @@ const RsvpFormElement = ({ content, style: s, invitationId, primaryColor }: { co
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <div>
           <label className="block text-[10px] opacity-50 mb-1 tracking-wide uppercase">Nume Complet *</label>
-          <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Numele tău" required
+          <input type="text" aria-label="Nume complet" autoComplete="name" maxLength={100} value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Numele tău" required
             className={inputCls} style={{ borderColor: s.borderColor || "#ffffff20", backgroundColor: "rgba(255,255,255,0.05)", color: s.color || "#F0F4FF" }} />
         </div>
         <div>
           <label className="block text-[10px] opacity-50 mb-1 tracking-wide uppercase">Participare *</label>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setAttendance("yes")}
+            <button type="button" aria-pressed={attendance === "yes"} onClick={() => setAttendance("yes")}
               className="flex-1 py-2 rounded-lg text-[11px] border transition-colors"
               style={attendance === "yes" ? { backgroundColor: primaryColor, color: "#fff", borderColor: primaryColor } : { borderColor: s.borderColor || "#ffffff20", color: s.color || "#F0F4FF" }}>
               Vin ✓
             </button>
-            <button type="button" onClick={() => setAttendance("no")}
+            <button type="button" aria-pressed={attendance === "no"} onClick={() => setAttendance("no")}
               className="flex-1 py-2 rounded-lg text-[11px] border transition-colors"
               style={attendance === "no" ? { backgroundColor: "#ef4444", color: "#fff", borderColor: "#ef4444" } : { borderColor: s.borderColor || "#ffffff20", color: s.color || "#F0F4FF" }}>
               Nu pot
@@ -414,27 +428,27 @@ const RsvpFormElement = ({ content, style: s, invitationId, primaryColor }: { co
           <div className="flex gap-2">
             <div className="flex-1">
               <label className="block text-[10px] opacity-50 mb-1 tracking-wide uppercase">Adulți</label>
-              <input type="number" min={1} max={10} value={adults} onChange={e => setAdults(Number(e.target.value))}
+              <input type="number" aria-label="Adulți" min={1} max={10} value={adults} onChange={e => setAdults(Number(e.target.value))}
                 className={inputCls} style={{ borderColor: s.borderColor || "#ffffff20", backgroundColor: "rgba(255,255,255,0.05)", color: s.color || "#F0F4FF" }} />
             </div>
             <div className="flex-1">
               <label className="block text-[10px] opacity-50 mb-1 tracking-wide uppercase">Copii</label>
-              <input type="number" min={0} max={10} value={children} onChange={e => setChildren(Number(e.target.value))}
+              <input type="number" aria-label="Copii" min={0} max={10} value={children} onChange={e => setChildren(Number(e.target.value))}
                 className={inputCls} style={{ borderColor: s.borderColor || "#ffffff20", backgroundColor: "rgba(255,255,255,0.05)", color: s.color || "#F0F4FF" }} />
             </div>
           </div>
         )}
         <div>
           <label className="block text-[10px] opacity-50 mb-1 tracking-wide uppercase">Telefon *</label>
-          <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="07xx xxx xxx" required
+          <input type="tel" aria-label="Telefon" autoComplete="tel" maxLength={30} value={phone} onChange={e => setPhone(e.target.value)} placeholder="07xx xxx xxx" required
             className={inputCls} style={{ borderColor: s.borderColor || "#ffffff20", backgroundColor: "rgba(255,255,255,0.05)", color: s.color || "#F0F4FF" }} />
         </div>
         <div>
           <label className="block text-[10px] opacity-50 mb-1 tracking-wide uppercase">Mesaj (opțional)</label>
-          <textarea value={message} onChange={e => setMessage(e.target.value)} rows={2}
+          <textarea aria-label="Mesaj (opțional)" maxLength={500} value={message} onChange={e => setMessage(e.target.value)} rows={2}
             className={inputCls + " resize-none"} style={{ borderColor: s.borderColor || "#ffffff20", backgroundColor: "rgba(255,255,255,0.05)", color: s.color || "#F0F4FF" }} />
         </div>
-        <button type="submit" disabled={submitting}
+        <button type="submit" disabled={submitting || !invitationId}
           className="w-full py-2.5 rounded-lg text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
           style={{ backgroundColor: primaryColor, color: "#fff" }}>
           {submitting ? "Se trimite..." : "TRIMITE CONFIRMAREA"}

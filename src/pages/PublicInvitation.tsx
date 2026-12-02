@@ -1,3 +1,4 @@
+import { safeHref } from "@/lib/safeHref";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,47 +31,62 @@ const PublicInvitation = () => {
   const [content, setContent] = useState<InvitationContent | null>(null);
   const [studioContent, setStudioContent] = useState<StudioTemplate | null>(null);
   const [invitationId, setInvitationId] = useState<string | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
 
   useEffect(() => {
     if (!slug) return;
-    const load = async () => {
-      const { data } = await supabase
-        .rpc("get_public_invitation", { invitation_slug: slug })
-        .maybeSingle();
-      if (data) {
-        setInvitationId(data.id);
-        const raw = data.content;
-        // Detect format: StudioTemplate has screens[], InvitationContent has sections[]
-        if (raw && typeof raw === "object" && !Array.isArray(raw) && Array.isArray(raw.screens)) {
-          setStudioContent(raw as unknown as StudioTemplate);
-        } else {
-          setContent(raw as unknown as InvitationContent);
+    let active = true;
+    setStatus("loading");
+    setContent(null);
+    setStudioContent(null);
+    setInvitationId(null);
+
+    void supabase.rpc("get_public_invitation", { invitation_slug: slug }).maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error || !data) {
+          setStatus(error ? "error" : "missing");
+          return;
         }
-      } else {
-        setNotFound(true);
-      }
-    };
-    load();
+        const raw = data.content;
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+          setStatus("error");
+          return;
+        }
+        if (Array.isArray(raw.screens) && raw.globalStyles && typeof raw.globalStyles === "object"
+          && raw.screens.every((screen) => screen && typeof screen === "object"
+            && !Array.isArray(screen) && Array.isArray(screen.elements))) {
+          setStudioContent(raw as unknown as StudioTemplate);
+        } else if (Array.isArray(raw.sections) && raw.theme && typeof raw.theme === "object"
+          && raw.sections.every((section) => section && typeof section === "object"
+            && !Array.isArray(section) && section.content && typeof section.content === "object")) {
+          setContent(raw as unknown as InvitationContent);
+        } else {
+          setStatus("error");
+          return;
+        }
+        setInvitationId(data.id);
+        setStatus("ready");
+      });
+
+    return () => { active = false; };
   }, [slug]);
 
-  if (notFound) {
+  if (status !== "ready") {
+    const messages = {
+      loading: "Se încarcă…",
+      missing: "Invitație negăsită",
+      error: "Invitația nu a putut fi încărcată.",
+    };
     return (
-      <div className="min-h-screen flex items-center justify-center bg-cream">
-        <p className="font-serif text-xl text-muted-foreground">Invitație negăsită</p>
-      </div>
+      <main className="min-h-dvh grid place-items-center bg-cream p-4 text-center">
+        <p role={status === "loading" ? "status" : "alert"} className="text-sm text-muted-foreground">
+          {messages[status]}
+        </p>
+      </main>
     );
   }
 
-  if (!content && !studioContent) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-cream">
-        <p className="text-muted-foreground text-sm">Se încarcă...</p>
-      </div>
-    );
-  }
-
-  // Render Studio template format
   if (studioContent) {
     return (
       <div className="min-h-screen" style={{ backgroundColor: studioContent.globalStyles.backgroundColor }}>
@@ -150,9 +166,9 @@ const GallerySection = ({ s, t }: SectionProps) => {
         <div className="relative overflow-hidden rounded-xl aspect-square">
           <img src={photos[idx] ?? photos[0]} alt={`Foto ${idx + 1}`} className="w-full h-full object-cover" loading="lazy" />
         </div>
-        <div className="flex justify-center gap-1.5 mt-4">
+        <div className="flex flex-wrap justify-center mt-4">
           {photos.map((_, i) => (
-            <button key={i} onClick={() => setIdx(i)} className="w-2 h-2 rounded-full transition-colors" style={{ backgroundColor: i === idx ? t.primaryColor : t.accentColor }} />
+            <button key={i} onClick={() => setIdx(i)} aria-label={`Foto ${i + 1}`} aria-pressed={i === idx} className="grid size-7 place-items-center rounded-full"><span className="size-2 rounded-full" style={{ backgroundColor: i === idx ? t.primaryColor : t.accentColor }} /></button>
           ))}
         </div>
       </Reveal>
@@ -205,7 +221,7 @@ const DressCodeSection = ({ s, t }: SectionProps) => (
     <Reveal><h2 className="font-serif text-2xl text-center tracking-[0.15em] mb-4" style={{ color: t.textColor }}>{s.content.title}</h2></Reveal>
     <Reveal delay={0.1}><p className="font-sans text-sm text-center mb-6" style={{ color: t.mutedColor }}>{s.content.description}</p></Reveal>
     <Reveal delay={0.2}>
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         {(s.content.swatches ?? []).map((color: string, i: number) => (
           <div key={i} className="w-10 h-14 rounded-lg shadow-sm border" style={{ backgroundColor: color, borderColor: t.accentColor }} />
         ))}
@@ -230,17 +246,17 @@ const LocationsSection = ({ s, t }: SectionProps) => (
             <h3 className="font-serif text-xl mb-1" style={{ color: t.textColor }}>{loc.name}</h3>
             <div className="flex items-center gap-1.5 text-xs font-sans mb-1" style={{ color: t.mutedColor }}><MapPin size={12} /> {loc.address}</div>
             <div className="flex items-center gap-1.5 text-xs font-sans mb-4" style={{ color: t.mutedColor }}><Clock size={12} /> {loc.time}</div>
-            <a href={loc.mapsLink} target="_blank" rel="noopener noreferrer"
+            {safeHref(loc.mapsLink) && <a href={safeHref(loc.mapsLink)} target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm tracking-wide mb-2"
               style={{ backgroundColor: t.primaryColor, color: t.cardColor }}
             >
               <MapPin size={16} /> VEZI PE HARTĂ
-            </a>
-            <a href={loc.wazeLink} target="_blank" rel="noopener noreferrer"
+            </a>}
+            {safeHref(loc.wazeLink) && <a href={safeHref(loc.wazeLink)} target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border text-sm tracking-wide"
               style={{ borderColor: t.primaryColor, color: t.primaryColor }}>
               <Navigation size={16} /> Deschide în Waze
-            </a>
+            </a>}
           </div>
         </Reveal>
       );
@@ -283,9 +299,11 @@ const RsvpSection = ({ s, t, invitationId }: SectionProps & { invitationId: stri
       invitation_id: invitationId,
       full_name: fullName.trim(),
       attendance,
-      adults,
-      children,
-      guest_names: guestNames.map(({ type, name }) => ({ type, name })),
+      adults: attendance === "yes" ? adults : 0,
+      children: attendance === "yes" ? children : 0,
+      guest_names: attendance === "yes"
+        ? guestNames.map(({ type, name }) => ({ type, name: name.trim() })).filter(({ name }) => name)
+        : [],
       phone: phone.trim(),
       message: message.trim() || null,
     });
@@ -299,7 +317,7 @@ const RsvpSection = ({ s, t, invitationId }: SectionProps & { invitationId: stri
     return (
       <section className="py-10 px-6">
         <Reveal>
-          <div className="text-center py-12">
+          <div role="status" className="text-center py-12">
             <p className="font-script text-3xl mb-3" style={{ color: t.primaryColor }}>Mulțumim!</p>
             <p className="font-sans text-sm" style={{ color: t.mutedColor }}>Am primit răspunsul tău. Abia așteptăm!</p>
           </div>
@@ -318,7 +336,7 @@ const RsvpSection = ({ s, t, invitationId }: SectionProps & { invitationId: stri
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-sans mb-1.5 tracking-wide" style={{ color: t.mutedColor }}>NUME COMPLET *</label>
-            <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} required maxLength={100}
+            <input type="text" aria-label="Nume complet" autoComplete="name" value={fullName} onChange={e => setFullName(e.target.value)} required maxLength={100}
               className="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none" style={inputStyle} placeholder="Numele tău" />
           </div>
           <div>
@@ -363,12 +381,12 @@ const RsvpSection = ({ s, t, invitationId }: SectionProps & { invitationId: stri
           )}
           <div>
             <label className="block text-xs font-sans mb-1.5 tracking-wide" style={{ color: t.mutedColor }}>TELEFON *</label>
-            <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} required maxLength={15}
+            <input type="tel" aria-label="Telefon" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} required maxLength={15}
               className="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none" style={inputStyle} placeholder="07xx xxx xxx" />
           </div>
           <div>
             <label className="block text-xs font-sans mb-1.5 tracking-wide" style={{ color: t.mutedColor }}>MESAJ (opțional)</label>
-            <textarea value={message} onChange={e => setMessage(e.target.value)} rows={3} maxLength={500}
+            <textarea aria-label="Mesaj (opțional)" value={message} onChange={e => setMessage(e.target.value)} rows={3} maxLength={500}
               className="w-full px-4 py-3 rounded-xl border text-sm resize-none focus:outline-none" style={inputStyle} />
           </div>
           <button type="submit" disabled={submitting}
