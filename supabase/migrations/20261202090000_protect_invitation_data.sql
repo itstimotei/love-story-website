@@ -57,7 +57,8 @@ create function public.get_public_invitation(invitation_slug text)
 returns table (id uuid, content jsonb)
 language sql stable security definer set search_path = ''
 as $$
-  select invitation.id, invitation.content - 'rsvpWebhookUrl'
+  select invitation.id, case when jsonb_typeof(invitation.content) = 'object'
+    then invitation.content - 'rsvpWebhookUrl' else invitation.content end
   from public.invitations as invitation
   where invitation.slug = invitation_slug and not invitation.is_template
 $$;

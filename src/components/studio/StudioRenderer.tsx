@@ -368,17 +368,19 @@ const RsvpFormElement = ({ content, style: s, invitationId, primaryColor }: { co
 
     setSubmitting(true);
 
-    {
-      const { error } = await supabase.from("rsvp_responses").insert({
-        invitation_id: invitationId,
-        full_name: fullName.trim(),
-        attendance,
-        adults: attendance === "yes" ? adults : 0,
-        children: attendance === "yes" ? children : 0,
-        phone: phone.trim(),
-        message: message.trim() || null,
-      });
-      if (error) { toast.error("Eroare la trimitere."); setSubmitting(false); return; }
+    const { error } = await supabase.from("rsvp_responses").insert({
+      invitation_id: invitationId,
+      full_name: fullName.trim(),
+      attendance,
+      adults: attendance === "yes" ? adults : 0,
+      children: attendance === "yes" ? children : 0,
+      phone: phone.trim(),
+      message: message.trim() || null,
+    });
+    if (error) {
+      toast.error("Eroare la trimitere.");
+      setSubmitting(false);
+      return;
     }
 
     setSubmitted(true);

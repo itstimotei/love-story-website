@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save, Smartphone, Monitor, ZoomIn, ZoomOut, Layers, Settings2, Paintbrush, Eye } from "lucide-react";
 import { toast } from "sonner";
@@ -32,6 +32,7 @@ const TemplateStudio = () => {
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(!editId);
   const [leftTab, setLeftTab] = useState<"elements" | "layers">("elements");
+  const canvasRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<"library" | "properties" | null>(null);
 
   useEffect(() => {
@@ -315,6 +316,7 @@ const TemplateStudio = () => {
         {/* Canvas area */}
         <div className={`flex-1 min-w-0 flex-col overflow-hidden lg:flex ${panel ? "hidden md:flex" : "flex"}`}>
           <div
+            ref={canvasRef}
             className="flex-1 overflow-auto p-3 sm:p-8"
             style={{ background: "radial-gradient(circle at 50% 30%, hsl(222 44% 14%), hsl(222 47% 6%))" }}
             onClick={() => setSelectedElementId(null)}
