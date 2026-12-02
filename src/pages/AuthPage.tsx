@@ -73,7 +73,9 @@ const AuthPage = () => {
           onClick={() => setIsLogin(!isLogin)}
           className="w-full text-center text-sm text-muted-foreground mt-4 hover:text-card-foreground transition-colors"
         >
-          {isLogin ? "Nu ai cont? Înregistrează-te" : "Ai deja cont? Conectează-te"}
+          {isLogin
+            ? "Nu ai cont? Înregistrează-te"
+            : "Ai deja cont? Conectează-te"}
         </button>
       </div>
     </div>
