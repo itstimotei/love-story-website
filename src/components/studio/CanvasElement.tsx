@@ -116,7 +116,9 @@ const CanvasElement = ({ element, selected, onSelect, onUpdate, onDelete, canvas
         return (
           <div style={baseStyle} className="flex items-center justify-center gap-3 select-none">
             <span>{element.content.groom}</span>
-            <span style={{ color: "#3B82F6" }}>{element.content.separator}</span>
+            <span style={{ color: "#3B82F6" }}>
+              {element.content.separator}
+            </span>
             <span>{element.content.bride}</span>
           </div>
         );
