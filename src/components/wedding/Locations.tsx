@@ -14,7 +14,9 @@ interface LocationCardProps {
 
 const LocationCard = ({ name, address, time, photo, mapsLink, wazeLink, label }: LocationCardProps) => (
   <div className="mb-6">
-    <p className="text-xs tracking-[0.2em] text-sage font-sans uppercase mb-2">{label}</p>
+    <p className="text-xs tracking-[0.2em] text-sage font-sans uppercase mb-2">
+      {label}
+    </p>
     <div className="rounded-xl overflow-hidden mb-3 aspect-[16/10]">
       <img src={photo} alt={name} className="w-full h-full object-cover" loading="lazy" />
     </div>
